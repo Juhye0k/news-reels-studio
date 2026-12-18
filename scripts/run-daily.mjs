@@ -80,7 +80,7 @@ async function main() {
   );
   console.log(`================================================`);
 
-  if (!skipFetch && !dryRun) {
+  if (!skipFetch) {
     for (const theme of Array.from(new Set(themes))) {
       runNodeScript("scripts/fetch-news.mjs", ["--theme", theme]);
     }
