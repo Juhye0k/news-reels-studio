@@ -1,5 +1,5 @@
 import React from "react";
-import { spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { FONT_FAMILY, SubtitleChunk } from "../types";
 
 interface SubtitleBoxProps {
@@ -9,19 +9,44 @@ interface SubtitleBoxProps {
   variant: "ai-tech" | "politics" | "daily-life";
 }
 
-// Crisp Korean broadcast subtitle stroke (KBS/MBC/성장효과 style — clean, never cartoonish)
+// Clean, low-profile Korean broadcast subtitle stroke (sharp at 40px without heavy bulk)
 const BROADCAST_OUTLINE =
-  "-2px -2px 0 rgba(0,0,0,0.95), 2px -2px 0 rgba(0,0,0,0.95), -2px 2px 0 rgba(0,0,0,0.95), 2px 2px 0 rgba(0,0,0,0.95), 0 4px 12px rgba(0,0,0,0.85)";
+  "-1.5px -1.5px 0 rgba(0,0,0,0.95), 1.5px -1.5px 0 rgba(0,0,0,0.95), -1.5px 1.5px 0 rgba(0,0,0,0.95), 1.5px 1.5px 0 rgba(0,0,0,0.95), 0 3px 10px rgba(0,0,0,0.85)";
 
-function renderHighlightedText(
-  text: string,
+/**
+ * Split longer clause text (>17 chars) into two balanced lines at the nearest space
+ * to the midpoint so subtitles stay compact (max 2 lines) without dangling 1-word orphans.
+ */
+function splitBalancedTwoLines(text: string): string[] {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (clean.length <= 17) return [clean];
+
+  const words = clean.split(" ");
+  if (words.length <= 1) return [clean];
+
+  let bestSplit = 1;
+  let bestDiff = Number.POSITIVE_INFINITY;
+  for (let i = 1; i < words.length; i++) {
+    const line1 = words.slice(0, i).join(" ");
+    const line2 = words.slice(i).join(" ");
+    const diff = Math.abs(line1.length - line2.length);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      bestSplit = i;
+    }
+  }
+  return [words.slice(0, bestSplit).join(" "), words.slice(bestSplit).join(" ")];
+}
+
+function renderHighlightedLine(
+  line: string,
   highlight: string | undefined,
   highlightColor: string
 ) {
-  if (!highlight || !text.includes(highlight)) {
-    return text;
+  if (!highlight || !line.includes(highlight)) {
+    return line;
   }
-  const parts = text.split(highlight);
+  const parts = line.split(highlight);
   return (
     <>
       {parts.map((part, idx) => (
@@ -31,7 +56,7 @@ function renderHighlightedText(
             <span
               style={{
                 color: highlightColor,
-                fontWeight: 900,
+                fontWeight: 800,
               }}
             >
               {highlight}
@@ -94,16 +119,15 @@ export const SubtitleBox: React.FC<SubtitleBoxProps> = ({
 
   const activeChunk = chunks[activeIndex];
   const localFrame = Math.max(0, frame - chunkStartFrame);
-  const pop = spring({
-    frame: localFrame,
-    fps,
-    config: { damping: 18, stiffness: 320, mass: 0.4 },
-  });
+  // Calm 4-frame settle instead of bouncy vertical jump
+  const opacity = interpolate(localFrame, [0, 4], [0.85, 1], { extrapolateRight: "clamp" });
+  const translateY = interpolate(localFrame, [0, 4], [2, 0], { extrapolateRight: "clamp" });
 
-  const translateY = (1 - pop) * 7;
   const highlightColor =
     accentColor ||
     (variant === "daily-life" ? "#FFB703" : variant === "politics" ? "#FACC15" : "#FFE033");
+
+  const lines = splitBalancedTwoLines(activeChunk.text);
 
   return (
     <div
@@ -112,25 +136,28 @@ export const SubtitleBox: React.FC<SubtitleBoxProps> = ({
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        padding: "0 44px",
+        padding: "0 56px",
+        opacity,
         transform: `translateY(${translateY}px)`,
       }}
     >
       <div
         style={{
           fontFamily: FONT_FAMILY,
-          fontSize: 58,
-          fontWeight: 800,
-          lineHeight: 1.32,
-          letterSpacing: "-0.03em",
+          fontSize: 40,
+          fontWeight: 700,
+          lineHeight: 1.34,
+          letterSpacing: "-0.025em",
           color: "#FFFFFF",
           textAlign: "center",
           textShadow: BROADCAST_OUTLINE,
-          maxWidth: 960,
+          maxWidth: 900,
           wordBreak: "keep-all",
         }}
       >
-        {renderHighlightedText(activeChunk.text, activeChunk.highlight, highlightColor)}
+        {lines.map((line, idx) => (
+          <div key={idx}>{renderHighlightedLine(line, activeChunk.highlight, highlightColor)}</div>
+        ))}
       </div>
     </div>
   );

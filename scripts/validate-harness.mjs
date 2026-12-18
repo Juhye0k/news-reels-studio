@@ -162,13 +162,13 @@ export function validateHarness(storyboard, options = {}) {
       : "중반부에 '그런데/하지만/반면/더 놀라운' 등 브릿지 훅 권장",
   });
 
-  // 6. Punchy 2-3 word subtitles & highlight match + concrete cases & mediaQuery
+  // 6. Calm 2-line broadcast subtitles & highlight match + concrete cases & mediaQuery
   let badHighlight = 0;
   let longChunks = 0;
   for (const s of scenes) {
     if (!Array.isArray(s.subtitles)) continue;
     for (const c of s.subtitles) {
-      if ((c.text || "").length > 16) longChunks++;
+      if ((c.text || "").length > 38) longChunks++;
       if (c.highlight && !(c.text || "").includes(c.highlight)) {
         badHighlight++;
         if (autoFix) {
@@ -212,7 +212,7 @@ export function validateHarness(storyboard, options = {}) {
   const hasVisualVariety = usedVisualModes.size >= 2;
   checks.push({
     id: "cases-editorial-depth",
-    name: "원문 구체성 · 본론 깊이(40자+) · 시각 리듬 다양성 · 2~3어절 자막",
+    name: "원문 구체성 · 본론 깊이(40자+) · 시각 리듬 다양성 · 컴팩트 2줄 자막",
     status:
       missingCases === 0 &&
       shallowBodyScenes === 0 &&

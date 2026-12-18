@@ -158,9 +158,10 @@ function groupAlignedWordsIntoChunks(alignedWords, preferredHighlights, sceneDur
     const nextText = [...cur.map((x) => x.word), item.word].join(" ");
     const curText = cur.map((x) => x.word).join(" ");
 
+    // Calm broadcast clause rhythm: 24~34 chars / 5~7 words (~2.5~3.8s dwell time)
     const shouldBreakBefore =
       cur.length > 0 &&
-      (nextText.length > 13 || cur.length >= 3);
+      (nextText.length > 34 || cur.length >= 7);
 
     if (shouldBreakBefore) {
       groups.push(cur);
@@ -169,20 +170,27 @@ function groupAlignedWordsIntoChunks(alignedWords, preferredHighlights, sceneDur
       cur.push(item);
     }
 
-    // Natural break after comma / sentence punctuation when chunk is already readable
-    if (/[.,!?]$/.test(item.word) && cur.map((x) => x.word).join(" ").length >= 5) {
+    const updatedText = cur.map((x) => x.word).join(" ");
+    // Natural break after sentence-ending punctuation once chunk is readable
+    if (/[.!?]$/.test(item.word) && updatedText.length >= 10) {
+      groups.push(cur);
+      cur = [];
+    } else if (/,$/.test(item.word) && updatedText.length >= 18) {
+      // Natural pause at comma when clause already fills ~1-2 compact lines
       groups.push(cur);
       cur = [];
     }
   }
   if (cur.length > 0) {
-    // Avoid tiny 1-word orphan chunk if previous chunk can absorb it comfortably
+    // Absorb tiny 1~2 word orphan tail so it doesn't flash briefly
+    const prevText = groups.length > 0 ? groups[groups.length - 1].map((x) => x.word).join(" ") : "";
+    const curText = cur.map((x) => x.word).join(" ");
     if (
-      cur.length === 1 &&
+      cur.length <= 2 &&
       groups.length > 0 &&
-      `${groups[groups.length - 1].map((x) => x.word).join(" ")} ${cur[0].word}`.length <= 15
+      `${prevText} ${curText}`.length <= 38
     ) {
-      groups[groups.length - 1].push(cur[0]);
+      groups[groups.length - 1].push(...cur);
     } else {
       groups.push(cur);
     }
