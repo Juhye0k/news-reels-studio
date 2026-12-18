@@ -1,0 +1,112 @@
+name: Daily Politics 2-Reels Cloud Auto-Publish (08:00 AM KST)
+
+on:
+  schedule:
+    # UTC 22:20 == 매일 아침 07:20 KST (정치 이슈 2편 제작 후 08:00 · 08:02 KST 자동 예약 공개)
+    - cron: "20 22 * * *"
+  workflow_dispatch:
+    inputs:
+      theme:
+        description: "테마 (기본값: politics)"
+        required: false
+        default: "politics"
+      count:
+        description: "생성할 영상 편수 (기본값: 2)"
+        required: false
+        default: "2"
+      upload:
+        description: "실제 유튜브+인스타 업로드 여부 (true/false)"
+        required: false
+        default: "true"
+      dry_run:
+        description: "드라이런 테스트만 실행 (true/false)"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-news-reels-publish
+  cancel-in-progress: false
+
+jobs:
+  produce-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Ensure Remotion Headless Browser
+        run: npx remotion browser ensure
+
+      - name: Produce 2 Politics Reels & Schedule for 08:00 / 08:02 KST
+        env:
+          LLM_PROVIDER: ${{ secrets.LLM_PROVIDER || 'gemini' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL || 'gemini-3.5-flash-lite' }}
+          TTS_PROVIDER: ${{ secrets.TTS_PROVIDER || 'typecast' }}
+          TYPECAST_API_KEY: ${{ secrets.TYPECAST_API_KEY }}
+          TYPECAST_MODEL: ${{ secrets.TYPECAST_MODEL || 'ssfm-v31' }}
+          TYPECAST_VOICE_ID: ${{ secrets.TYPECAST_VOICE_ID || 'tc_69f2e455ea79fd197aa0476f' }}
+          TYPECAST_POLITICS_VOICE_ID: ${{ secrets.TYPECAST_POLITICS_VOICE_ID || 'tc_69f2e455ea79fd197aa0476f' }}
+          UNIFIED_CHANNEL_MODE: "true"
+          DAILY_THEMES: ${{ inputs.theme || 'politics' }}
+          DAILY_VIDEO_COUNT: ${{ inputs.count || '2' }}
+          DAILY_SCHEDULE_SLOTS: "08:00,08:02"
+          YT_POLITICS_PRIVACY: ${{ secrets.YT_POLITICS_PRIVACY || 'public' }}
+          YOUTUBE_PRIVACY_STATUS: ${{ secrets.YOUTUBE_PRIVACY_STATUS || 'public' }}
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          ZERNIO_YT_ACCOUNT_ID: ${{ secrets.ZERNIO_YT_ACCOUNT_ID }}
+          ZERNIO_IG_ACCOUNT_ID: ${{ secrets.ZERNIO_IG_ACCOUNT_ID }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: |
+          ARGS="--publish-at-8am"
+          if [ -n "${{ inputs.theme }}" ]; then
+            ARGS="$ARGS --theme ${{ inputs.theme }}"
+          fi
+          if [ -n "${{ inputs.count }}" ]; then
+            ARGS="$ARGS --count ${{ inputs.count }}"
+          fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          elif [ "${{ inputs.upload }}" != "false" ]; then
+            ARGS="$ARGS --upload"
+          fi
+          echo "Running: node scripts/run-daily.mjs $ARGS"
+          node scripts/run-daily.mjs $ARGS
+
+      - name: Persist 7-day published history (dedup across days)
+        if: ${{ inputs.dry_run != 'true' }}
+        run: |
+          if [ -f data/published-history.json ]; then
+            git config user.name "news-reels-bot"
+            git config user.email "news-reels-bot@users.noreply.github.com"
+            git add data/published-history.json
+            if ! git diff --cached --quiet; then
+              git commit -m "chore: update 7-day published history"
+              git push
+            fi
+          fi
+
+      - name: Upload rendered MP4 & REVIEW artifacts
+        if: always() && inputs.dry_run != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-news-reels-${{ github.run_id }}
+          path: |
+            output/**/*.mp4
+            output/**/caption.txt
+            output/**/REVIEW.md
+            output/**/upload-receipt.json
+          retention-days: 7

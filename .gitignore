@@ -1,0 +1,14 @@
+node_modules/
+models/
+output/
+public/audio/
+public/media/
+public/anchor/rendered/
+data/briefs/
+data/logs/
+data/storyboards/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
