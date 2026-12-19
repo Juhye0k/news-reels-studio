@@ -92,6 +92,49 @@ export type ReelStoryboard = {
 export const FPS = 30;
 export const WIDTH = 1080;
 export const HEIGHT = 1920;
+export const CAROUSEL_WIDTH = 1080;
+export const CAROUSEL_HEIGHT = 1350;
+
+export interface CarouselNumberedItem {
+  context: string;
+  headline: string;
+  accentWord?: string;
+}
+
+export interface CarouselSideBlock {
+  title: string;
+  bullets: string[];
+}
+
+export interface CarouselDeck {
+  date: string;
+  slug: string;
+  brandName?: string;
+  brandSubtitle?: string;
+  coverTag: string;
+  coverLine1: string;
+  coverLine2Yellow: string;
+  coverTeaser: string;
+  coverImagePath?: string;
+  coverCredit?: string;
+  storyImagePath?: string;
+  storyCredit?: string;
+  slide2Badge: string;
+  slide2Title: string;
+  slide2Items: CarouselNumberedItem[];
+  slide2Bridge: string;
+  slide3Title: string;
+  slide3Question: string;
+  slide3Pro: CarouselSideBlock;
+  slide3Con: CarouselSideBlock;
+  slide3Bridge: string;
+  slide4Title: string;
+  slide4Question: string;
+  slide4Items: CarouselNumberedItem[];
+  sources: string[];
+  caption: string;
+  hashtags: string[];
+}
 
 export const HEADLINE_FONT =
   '"GmarketSans", "Pretendard", "Noto Sans KR", sans-serif';

@@ -2,9 +2,9 @@
 
 <img src="docs/assets/brand-logo.jpg" width="128" style="border-radius: 24px;" alt="News Reels Studio 8AM Logo" />
 
-# 📺 News Reels Studio (8AM 1분 뉴스)
+# 📺 8AM 데일리뉴스 — News Reels Studio
 
-**노트북이 꺼져 있어도 매일 아침 08:00, 최신 뉴스를 교차 검증해 방송국급 9:16 숏폼으로 렌더링하고<br/>YouTube Shorts · Instagram Reels에 자동 발행하는 Zero-Cost AI 미디어 파이프라인**
+**노트북이 꺼져 있어도 매일 아침 08:00, 최신 뉴스를 교차 검증해 9:16 숏폼 영상 2편 + 4:5 매거진 카드뉴스 1편을 렌더링하고<br/>YouTube Shorts · Instagram Reels · Carousel에 자동 발행하는 Zero-Cost AI 미디어 파이프라인**
 
 <br/>
 
@@ -37,8 +37,8 @@
 ### 핵심 성과 & 지표
 | 항목 | 구현 결과 |
 | :--- | :--- |
-| **완전 무인 클라우드 운영** | GitHub Actions(`ubuntu-latest`) 매일 `06:17 KST` 선제작 → `08:00` · `08:02 KST` 정각 자동 발행 |
-| **멀티 플랫폼 동시 발행** | 하루 2편 × 2플랫폼(YouTube Shorts + Instagram Reels = **일 4건 자동 게시**) |
+| **완전 무인 클라우드 운영** | GitHub Actions(`ubuntu-latest`) 매일 `06:17 KST` 선제작 → `08:00` · `08:02` · `08:05 KST` 정각 자동 발행 |
+| **멀티 포맷 동시 발행** | 매일 **9:16 숏폼 2편**(YT+IG) + **4:5 5장 카드뉴스 캐러셀 1편**(IG) = **3개 독립 이슈 · 일 5건 자동 게시** |
 | **클라우드 처리 속도** | 2편 풀 파이프라인(수집·크롤링·TTS·싱크·30fps 렌더링·R2 업로드) **총 4분 35초** |
 | **품질 보증 하네스** | **8종 결정론적 품질 게이트** (언론사 2곳+ 교차검증, 38~58초 길이, 금지어, 본문 깊이, 1-shot Auto-Repair) |
 | **운영 비용** | **월 0원** (Gemini 무료 티어 + Typecast 무료 크레딧 + GitHub Actions 무료 + Zernio 2계정 영구 무료) |
@@ -55,6 +55,16 @@
 | :---: | :---: | :---: |
 | <img src="docs/assets/demo-politics-reel.gif" width="240" alt="Politics Reel Demo" /> | <img src="docs/assets/demo-compare-card.gif" width="240" alt="Pro Con Compare Card Demo" /> | <img src="docs/assets/demo-ai-tech-reel.gif" width="240" alt="AI Tech Reel Demo" /> |
 | 원본 보도사진 Ken Burns 줌 +<br/>`40px` 균형 2줄 자막(~3.2초 체류) +<br/>KBS 스타일 원문 형광펜 애니메이션 | 찬성·추진 측 vs 반대·우려 측<br/>균형 VS 비교 카드(`compare-card`)<br/>및 언론사 교차 검증 출처 표기 | IT/테크·일상 테마 확장 지원<br/>공식 블로그/X 시연 영상 추출 +<br/>스펙 보드(`spec-board`) 교차 배치 |
+
+</div>
+
+### 🗂️ 4:5 매거진 카드뉴스 캐러셀 시연 (`8AM 데일리뉴스` · 5장 자동 생성 · TTS 0원)
+
+<div align="center">
+
+| 1/5 표지 (`16:9` 인물 보존 + 블러 배경) | 2/5 `01` 핵심 경위 (`①②③` 2단 리스트) | 3/5 `02` 핵심 쟁점 (양측 입장 비교) |
+| :---: | :---: | :---: |
+| <img src="docs/assets/carousel-slide-1.jpg" width="240" alt="Carousel Cover" /> | <img src="docs/assets/carousel-slide-2.jpg" width="240" alt="Carousel Facts" /> | <img src="docs/assets/carousel-slide-3.jpg" width="240" alt="Carousel Debate" /> |
 
 </div>
 
@@ -92,45 +102,13 @@
 
 ---
 
-## 🏗 시스템 아키텍처
+## 🏗 시스템 & CI/CD 아키텍처
 
-```mermaid
-flowchart TB
-  subgraph Trigger["1. 무인 클라우드 스케줄러 (GitHub Actions)"]
-    CRON["⏰ Daily Cron (06:17 KST)<br/>ubuntu-latest · Node.js 20"]
-    HIST[("data/published-history.json<br/>7일 중복 방지 Git 영속 저장")]
-  end
+> 코드로 정의한 React/SVG 아키텍처 다이어그램([ArchitectureDiagram.tsx](src/compositions/ArchitectureDiagram.tsx))을 Remotion으로 렌더링한 실제 시스템 구조도입니다.
 
-  subgraph Ingest["2. 뉴스 수집 & 원문·사진 추출"]
-    RSS["8대 피드 수집 (fetch-news.mjs)<br/>Google Trends KR · 연합 · 한겨레<br/>경향 · 한경 · 조선 · 동아 · Google News"]
-    DEDUP["다수 언론 교차 보도 점수(multiOutletCount)<br/>+ 7일 중복 · 동일 사건 토큰 물리 차단"]
-    CRAWL["균형 HTML 컨테이너 파서 (enrich-article.mjs)<br/>원문 전체(1,500자+) + 언론사 원본 보도사진"]
-  end
-
-  subgraph Brain["3. AI 대본 기획 & 품질 보증 하네스"]
-    LLM["Gemini 2-Pass 큐레이션 (curate-and-script.mjs)<br/>3단 자동 폴백 (3.5-lite → 3.1-lite → 3.5-flash)<br/>+ .agents/skills/ SKILL.md 규칙 주입"]
-    HARNESS["결정론적 8종 품질 게이트 (validate-harness.mjs)<br/>교차검증 2곳+ · 38~58초 · 금지어 · 상세 본문<br/>실패 시 1-shot Auto-Repair 자동 보정"]
-  end
-
-  subgraph Render["4. 음성 · 싱크 · 방송급 MP4 렌더링"]
-    TTS["Typecast ssfm-v31 (generate-tts.mjs)<br/>1.08x 점프컷 음성 (Gemini/Edge 폴백)"]
-    STT["gemini-transcribe-1 (align-subtitles.mjs)<br/>0.03초 단어 타임스탬프 → 2줄 절 단위 청킹"]
-    REMOTION["Remotion 4 Headless Chrome (render-reel.mjs)<br/>1080×1920 30fps · 번들 폰트(GmarketSans/Pretendard)<br/>Frame-0 썸네일 커버 + 에디토리얼 카드 + MP4 합본"]
-  end
-
-  subgraph Publish["5. 클라우드 멀티 플랫폼 예약 발행"]
-    R2["Zernio R2 Presigned PUT<br/>(upload-zernio.mjs)"]
-    YT["YouTube Shorts<br/>@null대학교 (08:00 / 08:02 KST)"]
-    IG["Instagram Reels<br/>@dailynews_suzi (08:00 / 08:02 KST)"]
-  end
-
-  CRON --> RSS --> DEDUP --> CRAWL --> LLM --> HARNESS
-  HIST -. "최근 7일 제외" .-> DEDUP
-  HARNESS --> TTS --> STT --> REMOTION --> R2
-  R2 --> YT
-  R2 --> IG
-  R2 -. "발행 기록 자동 커밋" .-> HIST
-```
+<div align="center">
+  <img src="docs/assets/architecture.png" width="100%" alt="8AM 데일리뉴스 System & CI/CD Cloud Architecture" />
+</div>
 
 ---
 

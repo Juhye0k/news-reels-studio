@@ -21,6 +21,7 @@
     "zernio:accounts": "node scripts/upload-zernio.mjs --list-accounts",
     "upload:zernio": "node scripts/upload-zernio.mjs",
     "publish:open": "node scripts/publish-assist.mjs",
+    "carousel": "node scripts/generate-carousel.mjs",
     "topics": "node scripts/recommend-topics.mjs",
     "make:topic": "node scripts/recommend-topics.mjs --pick",
     "doctor": "node scripts/check-readiness.mjs",

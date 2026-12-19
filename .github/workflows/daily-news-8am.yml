@@ -63,7 +63,9 @@ jobs:
           UNIFIED_CHANNEL_MODE: "true"
           DAILY_THEMES: ${{ inputs.theme || 'politics' }}
           DAILY_VIDEO_COUNT: ${{ inputs.count || '2' }}
+          DAILY_CAROUSEL_COUNT: "1"
           DAILY_SCHEDULE_SLOTS: "08:00,08:02"
+          CAROUSEL_SCHEDULE_TIME: "08:05"
           YT_POLITICS_PRIVACY: ${{ secrets.YT_POLITICS_PRIVACY || 'public' }}
           YOUTUBE_PRIVACY_STATUS: ${{ secrets.YOUTUBE_PRIVACY_STATUS || 'public' }}
           ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
@@ -106,6 +108,7 @@ jobs:
           name: daily-news-reels-${{ github.run_id }}
           path: |
             output/**/*.mp4
+            output/**/*.jpg
             output/**/caption.txt
             output/**/REVIEW.md
             output/**/upload-receipt.json

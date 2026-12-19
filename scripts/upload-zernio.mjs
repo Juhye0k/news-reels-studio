@@ -134,8 +134,8 @@ async function fetchZernioAccounts(apiKey) {
   }));
 }
 
-async function uploadMediaToZernio(apiKey, mp4Path) {
-  const filename = path.basename(mp4Path);
+async function uploadFileToZernio(apiKey, filePath, contentType) {
+  const filename = path.basename(filePath);
   const presignRes = await fetch(`${ZERNIO_BASE_URL}/media/presign`, {
     method: "POST",
     headers: {
@@ -144,7 +144,7 @@ async function uploadMediaToZernio(apiKey, mp4Path) {
     },
     body: JSON.stringify({
       filename,
-      contentType: "video/mp4",
+      contentType,
     }),
   });
   const presignRaw = await presignRes.json().catch(() => ({}));
@@ -158,11 +158,11 @@ async function uploadMediaToZernio(apiKey, mp4Path) {
     throw new Error(`Zernio presign missing uploadUrl/publicUrl: ${JSON.stringify(presignRaw).slice(0, 260)}`);
   }
 
-  const fileBuffer = fs.readFileSync(mp4Path);
+  const fileBuffer = fs.readFileSync(filePath);
   const putRes = await fetch(uploadUrl, {
     method: "PUT",
     headers: {
-      "Content-Type": "video/mp4",
+      "Content-Type": contentType,
       "Content-Length": String(fileBuffer.length),
     },
     body: fileBuffer,
@@ -172,6 +172,109 @@ async function uploadMediaToZernio(apiKey, mp4Path) {
     throw new Error(`Zernio R2 media PUT failed (${putRes.status}): ${errText.slice(0, 240)}`);
   }
   return { publicUrl, bytes: fileBuffer.length };
+}
+
+async function uploadMediaToZernio(apiKey, mp4Path) {
+  return uploadFileToZernio(apiKey, mp4Path, "video/mp4");
+}
+
+export async function uploadCarouselViaZernio(outputDir, options = {}) {
+  loadDotEnv();
+  const { dryRun = false, scheduleTime = "08:05", publishAt8Am = false, force = false } = options;
+  const absDir = path.resolve(process.cwd(), outputDir);
+  const deckPath = path.join(absDir, "carousel.json");
+  if (!fs.existsSync(deckPath)) {
+    throw new Error(`carousel.json not found in ${absDir}`);
+  }
+  const deck = JSON.parse(fs.readFileSync(deckPath, "utf8").replace(/^\uFEFF/, ""));
+  const captionPath = path.join(absDir, "caption.txt");
+  const caption = fs.existsSync(captionPath)
+    ? fs.readFileSync(captionPath, "utf8").trim()
+    : deck.caption || "";
+  const slideFiles = fs
+    .readdirSync(absDir)
+    .filter((f) => /^slide-\d+\.(jpe?g|png)$/i.test(f))
+    .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]))
+    .map((f) => path.join(absDir, f));
+
+  if (slideFiles.length < 2) {
+    throw new Error(`Need at least 2 slide images in ${absDir}`);
+  }
+
+  const receiptPath = path.join(absDir, "upload-receipt.json");
+  const receipt = fs.existsSync(receiptPath)
+    ? JSON.parse(fs.readFileSync(receiptPath, "utf8").replace(/^\uFEFF/, ""))
+    : {};
+  if (receipt.zernioCarousel?.postId && !force && !dryRun) {
+    console.log(`  [Zernio:carousel] Already uploaded (postId=${receipt.zernioCarousel.postId}). Skipping.`);
+    return receipt.zernioCarousel;
+  }
+
+  const cfg = resolveZernioThemeConfig("politics");
+  const effectiveSlot = scheduleTime || (publishAt8Am ? "08:05" : null);
+  const schedule = effectiveSlot ? resolveScheduleKst(effectiveSlot) : null;
+
+  if (dryRun) {
+    console.log(`\n  [Zernio CAROUSEL DRY-RUN] (${slideFiles.length} slides)`);
+    console.log(`    Target IG: ${cfg.instagramAccountId || "<SET ZERNIO_IG_ACCOUNT_ID>"}`);
+    console.log(`    Schedule:  ${schedule ? `${schedule.scheduledFor} (${schedule.timezone})` : "Immediate (publishNow: true)"}`);
+    console.log(`    Slides:    ${slideFiles.map((p) => path.basename(p)).join(", ")}`);
+    return { dryRun: true, slides: slideFiles.length };
+  }
+
+  if (!cfg.apiKey || !cfg.instagramAccountId) {
+    console.log("  [Zernio:carousel] Skipped: ZERNIO_API_KEY or ZERNIO_IG_ACCOUNT_ID not set.");
+    return { skipped: true };
+  }
+
+  console.log(`  [Zernio:carousel] Uploading ${slideFiles.length} slides to R2...`);
+  const mediaItems = [];
+  for (const slidePath of slideFiles) {
+    const ct = slidePath.toLowerCase().endsWith(".png") ? "image/png" : "image/jpeg";
+    const { publicUrl } = await uploadFileToZernio(cfg.apiKey, slidePath, ct);
+    mediaItems.push({ type: "image", url: publicUrl });
+  }
+
+  const payload = {
+    content: caption,
+    mediaItems,
+    platforms: [
+      {
+        platform: "instagram",
+        accountId: cfg.instagramAccountId,
+      },
+    ],
+    ...(schedule
+      ? { scheduledFor: schedule.scheduledFor, timezone: schedule.timezone }
+      : { publishNow: true }),
+  };
+
+  const postRes = await fetch(`${ZERNIO_BASE_URL}/posts`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${cfg.apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+  const postRaw = await postRes.json().catch(() => ({}));
+  if (!postRes.ok) {
+    throw new Error(`Zernio carousel /posts failed (${postRes.status}): ${JSON.stringify(postRaw).slice(0, 320)}`);
+  }
+
+  const postData = postRaw.post || postRaw.data || postRaw;
+  const postId = postData._id || postData.id || `zernio-carousel-${Date.now()}`;
+  const result = {
+    postId,
+    slides: slideFiles.length,
+    accountId: cfg.instagramAccountId,
+    scheduledFor: schedule ? `${schedule.scheduledFor} (${schedule.timezone})` : "publishNow",
+    uploadedAt: new Date().toISOString(),
+  };
+  receipt.zernioCarousel = result;
+  fs.writeFileSync(receiptPath, JSON.stringify(receipt, null, 2), "utf8");
+  console.log(`  [Zernio:carousel] ✅ Dispatched ${slideFiles.length}-slide carousel! postId=${postId} (${result.scheduledFor})`);
+  return result;
 }
 
 export async function uploadViaZernio(outputDir, options = {}) {

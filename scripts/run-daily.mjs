@@ -9,8 +9,9 @@ import {
 } from "./curate-and-script.mjs";
 import { uploadToYouTube } from "./upload-youtube.mjs";
 import { uploadToInstagram } from "./upload-instagram.mjs";
-import { hasZernioConfigForTheme, uploadViaZernio } from "./upload-zernio.mjs";
+import { hasZernioConfigForTheme, uploadCarouselViaZernio, uploadViaZernio } from "./upload-zernio.mjs";
 import { buildPublishDashboard } from "./publish-assist.mjs";
+import { generatePoliticsCarousel } from "./generate-carousel.mjs";
 
 function runNodeScript(scriptRelPath, scriptArgs = []) {
   const fullPath = path.resolve(process.cwd(), scriptRelPath);
@@ -179,6 +180,45 @@ async function main() {
     } catch (err) {
       console.error(`\n[FAILED:${theme}#${slotIndex + 1}] ${err.message}`);
       results.push({ theme, slotIndex, scheduleTime, status: "failed", error: err.message });
+    }
+  }
+
+  const skipCarousel = args.includes("--no-carousel") || String(process.env.DAILY_CAROUSEL_COUNT || "1") === "0";
+  const shouldRunCarousel = !skipCarousel && !preferredTopic && !skipRender && !still && themes.includes("politics");
+
+  if (shouldRunCarousel) {
+    try {
+      console.log(`\n>>> [CAROUSEL 1/1] Generating 5-slide 4:5 Instagram card-news (slot 08:05 KST)...`);
+      const car = await generatePoliticsCarousel({
+        dateStr,
+        excludeTopics: sessionExcludes,
+        excludeUrls: sessionExcludeUrls,
+        skipFetch: true,
+        dryRun,
+      });
+      if (!dryRun && shouldUpload && car.outDir) {
+        try {
+          car.upload = await uploadCarouselViaZernio(car.outDir, {
+            publishAt8Am,
+            scheduleTime: process.env.CAROUSEL_SCHEDULE_TIME || "08:05",
+          });
+        } catch (upErr) {
+          console.error(`  [WARN] Carousel upload failed: ${upErr.message}`);
+          car.upload = { error: upErr.message };
+        }
+      }
+      results.push({
+        theme: "politics-carousel",
+        slotIndex: jobs.length,
+        scheduleTime: publishAt8Am ? process.env.CAROUSEL_SCHEDULE_TIME || "08:05" : null,
+        status: dryRun ? "dry-run-ok" : "ok",
+        headline: car.headline || "5장 카드뉴스 캐러셀",
+        outputDir: car.outDir || "",
+        uploads: car.upload ? { zernio: car.upload } : {},
+      });
+    } catch (carErr) {
+      console.error(`\n[FAILED:carousel] ${carErr.message}`);
+      results.push({ theme: "politics-carousel", slotIndex: jobs.length, status: "failed", error: carErr.message });
     }
   }
 

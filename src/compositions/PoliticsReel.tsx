@@ -163,15 +163,15 @@ const PoliticsSceneView: React.FC<{
         </div>
       </div>
 
-      {/* MIDDLE BAND: Edge-to-Edge Full-Bleed Media or Flat Editorial Card (inside 1:1 safe zone y=420~1500) */}
+      {/* MIDDLE BAND: 16:9-friendly Press Photo / Editorial Card (1080x640 -> left/right people NEVER cropped!) */}
       {!isAnchor && scene.role !== "cta" ? (
         <div
           style={{
             position: "absolute",
-            top: 505,
+            top: 540,
             left: 0,
             right: 0,
-            height: 740,
+            height: 640,
             zIndex: 4,
             opacity: fade,
             overflow: "hidden",
@@ -211,6 +211,7 @@ const PoliticsSceneView: React.FC<{
                   width: "100%",
                   height: "100%",
                   objectFit: "cover",
+                  objectPosition: "50% 25%",
                   transform: `scale(${kenBurns})`,
                 }}
               />
