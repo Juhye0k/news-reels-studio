@@ -197,12 +197,29 @@ export function recordPublishedHistory(entry) {
   fs.writeFileSync(HISTORY_FILE, JSON.stringify(next, null, 2), "utf8");
 }
 
+function extractMeaningfulTokens(text = "") {
+  const stop = new Set([
+    "오늘", "내일", "어제", "뉴스", "정치", "국회", "정부", "대통령", "기자", "발표",
+    "추진", "논의", "입장", "주장", "관련", "속보", "단독", "종합", "대한", "위해",
+  ]);
+  return Array.from(
+    new Set(
+      String(text)
+        .replace(/[^\uAC00-\uD7A3a-zA-Z0-9\s]/g, " ")
+        .split(/\s+/)
+        .map((w) => w.trim().toLowerCase())
+        .filter((w) => w.length >= 2 && !stop.has(w))
+    )
+  );
+}
+
 export async function curateAndGenerateStoryboard({
   theme,
   dateStr = getTodayStr(),
   rawPath = null,
   dryRun = false,
   excludeTopics = [],
+  excludeUrls = [],
   preferredTopic = null,
 }) {
   if (!["ai-tech", "politics", "daily-life"].includes(theme)) {
@@ -231,13 +248,37 @@ export async function curateAndGenerateStoryboard({
   }
 
   const rawNews = JSON.parse(fs.readFileSync(resolvedRawPath, "utf8").replace(/^\uFEFF/, ""));
-  const articles = (rawNews.items || []).slice(0, 35);
-  if (articles.length === 0) {
+  const allArticles = rawNews.items || [];
+  if (allArticles.length === 0) {
     throw new Error(`No articles found in ${resolvedRawPath}`);
   }
 
   const recentHistory = loadRecentPublishedHistory(7).map((h) => h.headline || h.topic).filter(Boolean);
   const mergedExcludes = Array.from(new Set([...recentHistory, ...(excludeTopics || [])]));
+  const excludeUrlSet = new Set((excludeUrls || []).filter(Boolean));
+  const excludeTokenSets = mergedExcludes.map((t) => new Set(extractMeaningfulTokens(t)));
+
+  // Physically filter out already-used URLs or same-event articles (>=2 shared meaningful tokens)
+  const filteredArticles = allArticles.filter((a) => {
+    if (excludeUrlSet.has(a.url)) return false;
+    if (excludeTokenSets.length === 0) return true;
+    const artTokens = extractMeaningfulTokens(a.title);
+    for (const exSet of excludeTokenSets) {
+      let overlap = 0;
+      for (const tok of artTokens) {
+        if (exSet.has(tok)) overlap++;
+      }
+      if (overlap >= 2) return false;
+    }
+    return true;
+  });
+
+  const articles = (filteredArticles.length >= 4 ? filteredArticles : allArticles).slice(0, 35);
+  if (filteredArticles.length < allArticles.length) {
+    console.log(
+      `  [DEDUP] Filtered out ${allArticles.length - filteredArticles.length} overlapping/recent articles (${articles.length} remaining)`
+    );
+  }
 
   const compactArticles = articles.map((a, idx) => ({
     idx: idx + 1,
@@ -635,7 +676,13 @@ ${JSON.stringify(storyboard, null, 2)}`,
   console.log(`[CURATE:${theme}] Selected: "${storyboard.headline}" (${storyboard.scenes.length} scenes)`);
   console.log(`[CURATE:${theme}] Storyboard saved -> ${storyboardPath}`);
 
-  return { storyboardPath, curatedPath, storyboard };
+  return {
+    storyboardPath,
+    curatedPath,
+    storyboard,
+    selectedTopic: selection.selectedTopic || storyboard.headline,
+    pickedUrls: pickedArticles.map((a) => a.url).filter(Boolean),
+  };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {

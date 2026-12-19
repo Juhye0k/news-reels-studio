@@ -88,6 +88,7 @@ async function main() {
 
   const results = [];
   const sessionExcludes = [];
+  const sessionExcludeUrls = [];
 
   for (const job of jobs) {
     const { theme, slotIndex, scheduleTime } = job;
@@ -98,6 +99,7 @@ async function main() {
         dateStr,
         dryRun,
         excludeTopics: sessionExcludes,
+        excludeUrls: sessionExcludeUrls,
         preferredTopic: slotIndex === 0 ? preferredTopic : null,
       });
       if (dryRun) {
@@ -106,6 +108,8 @@ async function main() {
       }
 
       sessionExcludes.push(curated.storyboard.headline);
+      if (curated.selectedTopic) sessionExcludes.push(curated.selectedTopic);
+      if (Array.isArray(curated.pickedUrls)) sessionExcludeUrls.push(...curated.pickedUrls);
 
       if (!skipRender) {
         const renderArgs = [curated.storyboardPath];

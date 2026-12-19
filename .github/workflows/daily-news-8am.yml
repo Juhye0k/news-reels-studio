@@ -2,8 +2,8 @@ name: Daily Politics 2-Reels Cloud Auto-Publish (08:00 AM KST)
 
 on:
   schedule:
-    # UTC 22:20 == 매일 아침 07:20 KST (정치 이슈 2편 제작 후 08:00 · 08:02 KST 자동 예약 공개)
-    - cron: "20 22 * * *"
+    # UTC 21:17 == 매일 아침 06:17 KST (GitHub 무료 크론 지연을 감안해 넉넉히 선제작 후 08:00 · 08:02 KST 정각 예약 공개)
+    - cron: "17 21 * * *"
   workflow_dispatch:
     inputs:
       theme:
