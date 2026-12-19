@@ -200,7 +200,7 @@ async function main() {
         try {
           car.upload = await uploadCarouselViaZernio(car.outDir, {
             publishAt8Am,
-            scheduleTime: process.env.CAROUSEL_SCHEDULE_TIME || "08:05",
+            scheduleTime: publishAt8Am ? (process.env.CAROUSEL_SCHEDULE_TIME || "08:05") : null,
           });
         } catch (upErr) {
           console.error(`  [WARN] Carousel upload failed: ${upErr.message}`);

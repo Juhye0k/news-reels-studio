@@ -1,8 +1,8 @@
-name: Daily Politics 2-Reels Cloud Auto-Publish (08:00 AM KST)
+name: Daily Politics 2-Reels + 1-Carousel Cloud Auto-Publish (08:00 AM KST)
 
 on:
   schedule:
-    # UTC 21:17 == 매일 아침 06:17 KST (GitHub 무료 크론 지연을 감안해 넉넉히 선제작 후 08:00 · 08:02 KST 정각 예약 공개)
+    # UTC 21:17 == 매일 아침 06:17 KST (선제작 후 08:00·08:02 릴스/쇼츠 + 08:05 인스타 5장 카드뉴스 정각 예약 공개)
     - cron: "17 21 * * *"
   workflow_dispatch:
     inputs:
@@ -50,7 +50,7 @@ jobs:
       - name: Ensure Remotion Headless Browser
         run: npx remotion browser ensure
 
-      - name: Produce 2 Politics Reels & Schedule for 08:00 / 08:02 KST
+      - name: Produce 2 Reels + 1 Carousel & Schedule for 08:00 / 08:02 / 08:05 KST
         env:
           LLM_PROVIDER: ${{ secrets.LLM_PROVIDER || 'gemini' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

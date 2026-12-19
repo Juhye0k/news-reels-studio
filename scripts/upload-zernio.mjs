@@ -180,7 +180,7 @@ async function uploadMediaToZernio(apiKey, mp4Path) {
 
 export async function uploadCarouselViaZernio(outputDir, options = {}) {
   loadDotEnv();
-  const { dryRun = false, scheduleTime = "08:05", publishAt8Am = false, force = false } = options;
+  const { dryRun = false, scheduleTime = null, publishAt8Am = false, force = false } = options;
   const absDir = path.resolve(process.cwd(), outputDir);
   const deckPath = path.join(absDir, "carousel.json");
   if (!fs.existsSync(deckPath)) {
@@ -474,7 +474,12 @@ async function main() {
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
 
-  await uploadViaZernio(outputDir, { dryRun, publishAt8Am, scheduleTime, force, platforms });
+  const absOut = path.resolve(process.cwd(), outputDir);
+  if (fs.existsSync(path.join(absOut, "carousel.json"))) {
+    await uploadCarouselViaZernio(outputDir, { dryRun, publishAt8Am, scheduleTime, force });
+  } else {
+    await uploadViaZernio(outputDir, { dryRun, publishAt8Am, scheduleTime, force, platforms });
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
