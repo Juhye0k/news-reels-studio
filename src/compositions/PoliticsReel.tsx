@@ -53,7 +53,7 @@ const PoliticsSceneView: React.FC<{
   sceneIndex: number;
   sceneDurationFrames: number;
   storyboard: ReelStoryboard;
-}> = ({ scene, sceneDurationFrames, storyboard }) => {
+}> = ({ scene, sceneIndex, sceneDurationFrames, storyboard }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const isAnchor = scene.layout === "anchor";
@@ -61,7 +61,18 @@ const PoliticsSceneView: React.FC<{
   const dateLine = formatMinimalDateLine(storyboard.date);
   const roleLabel = POLITICS_LABELS[scene.role] || "핵심 쟁점";
 
-  const fade = interpolate(frame, [0, 6], [0, 1], { extrapolateRight: "clamp" });
+  const isFirstScene = sceneIndex === 0;
+  // Never start frame 0 with black fade-in (YouTube/Instagram auto-thumbnail grabs frame 0!)
+  const fade = isFirstScene
+    ? 1
+    : interpolate(frame, [0, 6], [0, 1], { extrapolateRight: "clamp" });
+  // Center-safe thumbnail cover overlay visible on frame 0~10 (0.0~0.33s), dissolves smoothly into playback
+  const coverOpacity = isFirstScene
+    ? interpolate(frame, [0, 10, 15], [1, 1, 0], { extrapolateRight: "clamp" })
+    : 0;
+  const topHeadlineOpacity = isFirstScene
+    ? interpolate(frame, [10, 15], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
+    : 1;
   const kenBurns = interpolate(frame, [0, Math.max(1, sceneDurationFrames)], [1.0, 1.06], {
     extrapolateRight: "clamp",
   });
@@ -84,18 +95,19 @@ const PoliticsSceneView: React.FC<{
         <AnchorLayer imagePath={anchorImage} videoPath={anchorVideo} objectPosition="50% 16%" />
       ) : null}
 
-      {/* TOP BAND: Minimal Broadcast Date Line + Bold 2-Line Headline */}
+      {/* TOP BAND: Minimal Broadcast Date Line + Bold 2-Line Headline (inside IG 3:4 safe zone y>=240) */}
       <div
         style={{
           position: "absolute",
-          top: 138,
+          top: 255,
           left: 44,
           right: 44,
           zIndex: 6,
+          opacity: topHeadlineOpacity,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          gap: 18,
+          gap: 14,
         }}
       >
         <div
@@ -151,15 +163,15 @@ const PoliticsSceneView: React.FC<{
         </div>
       </div>
 
-      {/* MIDDLE BAND: Edge-to-Edge Full-Bleed Media or Flat Editorial Card */}
+      {/* MIDDLE BAND: Edge-to-Edge Full-Bleed Media or Flat Editorial Card (inside 1:1 safe zone y=420~1500) */}
       {!isAnchor && scene.role !== "cta" ? (
         <div
           style={{
             position: "absolute",
-            top: 470,
+            top: 505,
             left: 0,
             right: 0,
-            height: 780,
+            height: 740,
             zIndex: 4,
             opacity: fade,
             overflow: "hidden",
@@ -230,6 +242,76 @@ const PoliticsSceneView: React.FC<{
               tagLabel={roleLabel}
             />
           )}
+
+          {/* FRAME 0 THUMBNAIL COVER OVERLAY (100% inside 1:1 & 3:4 grid safe zones, dissolves after 0.35s) */}
+          {coverOpacity > 0.01 ? (
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                zIndex: 10,
+                opacity: coverOpacity,
+                background:
+                  scene.imagePath || scene.videoPath
+                    ? "linear-gradient(180deg, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.52) 45%, rgba(0,0,0,0.88) 100%)"
+                    : "linear-gradient(180deg, #12151C 0%, #0A0B0F 100%)",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: scene.imagePath || scene.videoPath ? "flex-end" : "center",
+                alignItems: "center",
+                padding: "48px 52px 58px",
+                textAlign: "center",
+                gap: 20,
+              }}
+            >
+              <div
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 10,
+                  backgroundColor: "#DC2626",
+                  color: "#FFFFFF",
+                  fontSize: 26,
+                  fontWeight: 800,
+                  padding: "8px 20px",
+                  borderRadius: 6,
+                  letterSpacing: "-0.02em",
+                }}
+              >
+                <span>{dateLine}</span>
+              </div>
+              <div style={{ textAlign: "center" }}>
+                <div
+                  style={{
+                    fontFamily: HEADLINE_FONT,
+                    fontSize: 70,
+                    fontWeight: 700,
+                    lineHeight: 1.24,
+                    letterSpacing: "-0.04em",
+                    color: "#FFFFFF",
+                    textShadow: "0 4px 18px rgba(0,0,0,0.92)",
+                    wordBreak: "keep-all",
+                  }}
+                >
+                  {headLine1}
+                </div>
+                <div
+                  style={{
+                    fontFamily: HEADLINE_FONT,
+                    fontSize: 72,
+                    fontWeight: 700,
+                    lineHeight: 1.24,
+                    letterSpacing: "-0.04em",
+                    color: "#FACC15",
+                    textShadow: "0 4px 18px rgba(0,0,0,0.92)",
+                    wordBreak: "keep-all",
+                  }}
+                >
+                  {headLine2}
+                </div>
+              </div>
+            </div>
+          ) : null}
         </div>
       ) : null}
 
@@ -238,10 +320,10 @@ const PoliticsSceneView: React.FC<{
         <div
           style={{
             position: "absolute",
-            top: 470,
+            top: 505,
             left: 0,
             right: 0,
-            height: 780,
+            height: 740,
             zIndex: 5,
             opacity: fade,
             transform: `scale(${0.96 + ctaPop * 0.04})`,
@@ -279,6 +361,7 @@ const PoliticsSceneView: React.FC<{
           left: 24,
           right: 24,
           zIndex: 7,
+          opacity: 1 - coverOpacity,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",

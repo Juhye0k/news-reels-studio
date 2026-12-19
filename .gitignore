@@ -7,6 +7,7 @@ public/anchor/rendered/
 data/briefs/
 data/logs/
 data/storyboards/
+!data/storyboards/sample-*.json
 .env
 .env.*
 !.env.example
