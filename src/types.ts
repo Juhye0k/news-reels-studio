@@ -95,19 +95,21 @@ export const HEIGHT = 1920;
 export const CAROUSEL_WIDTH = 1080;
 export const CAROUSEL_HEIGHT = 1350;
 
-export interface CarouselNumberedItem {
-  /** Short punchy point title (e.g., "방미 중 5명째 임명 재가") */
+export interface CarouselStoryPoint {
   headline: string;
-  /** Expanded plain-Korean 1~2 sentence explanation (no repetition!) */
-  detail?: string;
-  /** Backward-compat short context line if detail is absent */
-  context?: string;
+  detail: string;
   accentWord?: string;
 }
 
-export interface CarouselSideBlock {
+export interface CarouselStorySlide {
+  tag: string;
   title: string;
-  bullets: string[];
+  subtitle: string;
+  imagePath?: string;
+  imageCredit?: string;
+  points: CarouselStoryPoint[];
+  note?: string;
+  sources: string[];
 }
 
 export interface CarouselDeck {
@@ -115,29 +117,11 @@ export interface CarouselDeck {
   slug: string;
   brandName?: string;
   brandSubtitle?: string;
-  coverTag: string;
-  coverLine1: string;
-  coverLine2Yellow: string;
-  coverLead?: string;
-  coverTeaser: string;
+  coverHeadline?: string;
+  coverSubline?: string;
   coverImagePath?: string;
   coverCredit?: string;
-  storyImagePath?: string;
-  storyCredit?: string;
-  slide2Badge: string;
-  slide2Title: string;
-  slide2Items: CarouselNumberedItem[];
-  slide2Bridge: string;
-  slide3Title: string;
-  slide3Question: string;
-  slide3Pro: CarouselSideBlock;
-  slide3Con: CarouselSideBlock;
-  slide3Note?: string;
-  slide3Bridge: string;
-  slide4Title: string;
-  slide4Question: string;
-  slide4Items: CarouselNumberedItem[];
-  sources: string[];
+  stories: CarouselStorySlide[];
   caption: string;
   hashtags: string[];
 }

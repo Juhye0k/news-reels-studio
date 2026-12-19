@@ -188,11 +188,9 @@ async function main() {
 
   if (shouldRunCarousel) {
     try {
-      console.log(`\n>>> [CAROUSEL 1/1] Generating 5-slide 4:5 Instagram card-news (slot 08:05 KST)...`);
+      console.log(`\n>>> [CAROUSEL 1/1] Generating Daily Briefing multi-news 4:5 Instagram carousel (slot 08:05 KST)...`);
       const car = await generatePoliticsCarousel({
         dateStr,
-        excludeTopics: sessionExcludes,
-        excludeUrls: sessionExcludeUrls,
         skipFetch: true,
         dryRun,
       });

@@ -63,8 +63,11 @@ export const RemotionRoot: React.FC = () => {
         width={CAROUSEL_WIDTH}
         height={CAROUSEL_HEIGHT}
         fps={FPS}
-        durationInFrames={5}
+        durationInFrames={6}
         defaultProps={sampleCarousel as CarouselDeck}
+        calculateMetadata={({ props }: { props: CarouselDeck }) => ({
+          durationInFrames: Math.max(3, (props.stories?.length || 4) + 2),
+        })}
       />
       <Composition
         id="ArchitectureDiagram"

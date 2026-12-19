@@ -38,7 +38,7 @@
 | 항목 | 구현 결과 |
 | :--- | :--- |
 | **완전 무인 클라우드 운영** | GitHub Actions(`ubuntu-latest`) 매일 `06:17 KST` 선제작 → `08:00` · `08:02` · `08:05 KST` 정각 자동 발행 |
-| **멀티 포맷 동시 발행** | 매일 **9:16 숏폼 2편**(YT+IG) + **4:5 5장 카드뉴스 캐러셀 1편**(IG) = **3개 독립 이슈 · 일 5건 자동 게시** |
+| **멀티 포맷 동시 발행** | 매일 **9:16 숏폼 2편**(YT+IG) + **4:5 6장 데일리 브리핑 카드뉴스 1편**(1페이지 1뉴스 × 4건, IG) = **일 5건 자동 게시** |
 | **클라우드 처리 속도** | 2편 풀 파이프라인(수집·크롤링·TTS·싱크·30fps 렌더링·R2 업로드) **총 4분 35초** |
 | **품질 보증 하네스** | **8종 결정론적 품질 게이트** (언론사 2곳+ 교차검증, 38~58초 길이, 금지어, 본문 깊이, 1-shot Auto-Repair) |
 | **운영 비용** | **월 0원** (Gemini 무료 티어 + Typecast 무료 크레딧 + GitHub Actions 무료 + Zernio 2계정 영구 무료) |
@@ -58,13 +58,13 @@
 
 </div>
 
-### 🗂️ 4:5 매거진 카드뉴스 캐러셀 시연 (`8AM 데일리뉴스` · 5장 자동 생성 · TTS 0원)
+### 🗂️ 4:5 데일리 뉴스 브리핑 캐러셀 시연 (`8AM 데일리뉴스` · 날짜 표지 + 1페이지 1뉴스 × 4건 · TTS 0원)
 
 <div align="center">
 
-| 1/5 표지 (`16:9` 인물 보존 + 블러 배경) | 2/5 `01` 핵심 경위 (`①②③` 2단 리스트) | 3/5 `02` 핵심 쟁점 (양측 입장 비교) |
+| 1/6 날짜 표지 & 당일 TOP 4 목차 | 2/6 `01` 핵심 뉴스 #1 (외교·안보) | 3/6 `02` 핵심 뉴스 #2 (국내 정치) |
 | :---: | :---: | :---: |
-| <img src="docs/assets/carousel-slide-1.jpg" width="240" alt="Carousel Cover" /> | <img src="docs/assets/carousel-slide-2.jpg" width="240" alt="Carousel Facts" /> | <img src="docs/assets/carousel-slide-3.jpg" width="240" alt="Carousel Debate" /> |
+| <img src="docs/assets/carousel-slide-1.jpg" width="240" alt="Daily Briefing Cover" /> | <img src="docs/assets/carousel-slide-2.jpg" width="240" alt="Daily Briefing Story 1" /> | <img src="docs/assets/carousel-slide-3.jpg" width="240" alt="Daily Briefing Story 2" /> |
 
 </div>
 
