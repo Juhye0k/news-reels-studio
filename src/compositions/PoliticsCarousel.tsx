@@ -33,6 +33,26 @@ function renderAccentHeadline(text: string, accentWord?: string, accentColor = C
   );
 }
 
+/** Renders Tripgoing/Dossive-style readable prose with **bold highlighted** segments */
+function renderRichProse(text?: string, accentColor = "#FFFFFF") {
+  if (!text) return null;
+  const segments = String(text).split(/(\*\*[^*]+\*\*)/g);
+  return (
+    <>
+      {segments.map((seg, i) => {
+        if (seg.startsWith("**") && seg.endsWith("**") && seg.length > 4) {
+          return (
+            <strong key={i} style={{ color: accentColor, fontWeight: 800 }}>
+              {seg.slice(2, -2)}
+            </strong>
+          );
+        }
+        return <React.Fragment key={i}>{seg}</React.Fragment>;
+      })}
+    </>
+  );
+}
+
 /** Atmospheric softly-blurred related press photo backdrop so text pops with 100% clarity */
 const AtmosphericPhotoBackdrop: React.FC<{ imagePath?: string; blurPx?: number; brightness?: number }> = ({
   imagePath,
@@ -121,25 +141,25 @@ const NumberedList: React.FC<{ items: CarouselNumberedItem[]; compact?: boolean 
   items,
   compact = false,
 }) => (
-  <div style={{ display: "flex", flexDirection: "column", gap: compact ? 22 : 28, width: "100%" }}>
+  <div style={{ display: "flex", flexDirection: "column", gap: compact ? 16 : 22, width: "100%" }}>
     {(items || []).slice(0, 3).map((item, idx) => (
       <div
         key={idx}
         style={{
           display: "flex",
           alignItems: "flex-start",
-          gap: 20,
+          gap: 16,
         }}
       >
         <div
           style={{
-            width: 44,
-            height: 44,
+            width: compact ? 38 : 42,
+            height: compact ? 38 : 42,
             borderRadius: "50%",
             backgroundColor: YELLOW,
             color: "#0A0A0A",
             fontFamily: HEADLINE_FONT,
-            fontSize: 24,
+            fontSize: compact ? 21 : 23,
             fontWeight: 700,
             display: "flex",
             alignItems: "center",
@@ -150,14 +170,14 @@ const NumberedList: React.FC<{ items: CarouselNumberedItem[]; compact?: boolean 
         >
           {idx + 1}
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 4, flex: 1 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 3, flex: 1 }}>
           <div
             style={{
               fontFamily: FONT_FAMILY,
-              fontSize: compact ? 24 : 26,
+              fontSize: compact ? 22 : 24,
               fontWeight: 500,
-              color: "rgba(255,255,255,0.78)",
-              lineHeight: 1.32,
+              color: "rgba(255,255,255,0.76)",
+              lineHeight: 1.35,
               letterSpacing: "-0.02em",
               wordBreak: "keep-all",
             }}
@@ -167,10 +187,10 @@ const NumberedList: React.FC<{ items: CarouselNumberedItem[]; compact?: boolean 
           <div
             style={{
               fontFamily: FONT_FAMILY,
-              fontSize: compact ? 33 : 36,
+              fontSize: compact ? 28 : 31,
               fontWeight: 800,
               color: "#FFFFFF",
-              lineHeight: 1.28,
+              lineHeight: 1.3,
               letterSpacing: "-0.03em",
               wordBreak: "keep-all",
             }}
@@ -255,14 +275,14 @@ export const PoliticsCarousel: React.FC<CarouselDeck> = (deck) => {
         >
           <TopBrandHeader brandName={brandName} rightLabel={krDate} />
 
-          {/* Uncropped 16:9 Press Photo Frame (964x542 = exact 16:9 -> left/right people NEVER cut off!) */}
-          <div style={{ padding: "0 58px", display: "flex", flexDirection: "column", gap: 30 }}>
+          {/* Uncropped 16:9 Press Photo Frame (964x486 -> left/right people NEVER cut off!) */}
+          <div style={{ padding: "0 58px", display: "flex", flexDirection: "column", gap: 24 }}>
             {deck.coverImagePath ? (
               <div
                 style={{
                   position: "relative",
                   width: 964,
-                  height: 542,
+                  height: 486,
                   borderRadius: 18,
                   overflow: "hidden",
                   border: "1.5px solid rgba(255,255,255,0.22)",
@@ -287,7 +307,7 @@ export const PoliticsCarousel: React.FC<CarouselDeck> = (deck) => {
                       right: 16,
                       backgroundColor: "rgba(0,0,0,0.68)",
                       color: "rgba(255,255,255,0.88)",
-                      fontSize: 19,
+                      fontSize: 18,
                       fontWeight: 500,
                       padding: "5px 12px",
                       borderRadius: 6,
@@ -299,29 +319,29 @@ export const PoliticsCarousel: React.FC<CarouselDeck> = (deck) => {
               </div>
             ) : null}
 
-            {/* Punchy Cover Typography Block */}
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 18 }}>
+            {/* Punchy Cover Typography + Tripgoing-style Explanatory Lead Paragraph */}
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 14 }}>
               <div
                 style={{
                   backgroundColor: YELLOW,
                   color: "#0A0A0A",
-                  fontSize: 26,
+                  fontSize: 24,
                   fontWeight: 800,
-                  padding: "7px 18px",
+                  padding: "6px 16px",
                   borderRadius: 6,
                   letterSpacing: "-0.02em",
                 }}
               >
                 {deck.coverTag}
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                 <div
                   style={{
                     fontFamily: HEADLINE_FONT,
-                    fontSize: 68,
+                    fontSize: 60,
                     fontWeight: 700,
                     color: "#FFFFFF",
-                    lineHeight: 1.2,
+                    lineHeight: 1.18,
                     letterSpacing: "-0.04em",
                     wordBreak: "keep-all",
                   }}
@@ -331,10 +351,10 @@ export const PoliticsCarousel: React.FC<CarouselDeck> = (deck) => {
                 <div
                   style={{
                     fontFamily: HEADLINE_FONT,
-                    fontSize: 70,
+                    fontSize: 62,
                     fontWeight: 700,
                     color: YELLOW,
-                    lineHeight: 1.2,
+                    lineHeight: 1.18,
                     letterSpacing: "-0.04em",
                     wordBreak: "keep-all",
                   }}
@@ -342,6 +362,22 @@ export const PoliticsCarousel: React.FC<CarouselDeck> = (deck) => {
                   {deck.coverLine2Yellow}
                 </div>
               </div>
+              {deck.coverLead ? (
+                <div
+                  style={{
+                    marginTop: 6,
+                    fontFamily: FONT_FAMILY,
+                    fontSize: 26,
+                    fontWeight: 400,
+                    color: "rgba(255,255,255,0.88)",
+                    lineHeight: 1.56,
+                    letterSpacing: "-0.02em",
+                    wordBreak: "keep-all",
+                  }}
+                >
+                  {renderRichProse(deck.coverLead, "#FFFFFF")}
+                </div>
+              ) : null}
             </div>
           </div>
 
@@ -370,25 +406,25 @@ export const PoliticsCarousel: React.FC<CarouselDeck> = (deck) => {
         >
           <TopBrandHeader brandName={brandName} rightLabel="01 / 핵심 경위" />
 
-          <div style={{ padding: "0 58px", display: "flex", flexDirection: "column", gap: 26 }}>
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 12 }}>
+          <div style={{ padding: "0 58px", display: "flex", flexDirection: "column", gap: 20 }}>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 10 }}>
               <div
                 style={{
                   backgroundColor: YELLOW,
                   color: "#0A0A0A",
-                  fontSize: 23,
+                  fontSize: 22,
                   fontWeight: 800,
-                  padding: "6px 16px",
+                  padding: "5px 15px",
                   borderRadius: 6,
                 }}
               >
-                {deck.slide2Badge || "이 뉴스 처음 보는 사람 주목"}
+                {deck.slide2Badge || "처음 보는 사람용 쉽게 정리"}
               </div>
-              <div style={{ display: "flex", alignItems: "baseline", gap: 18 }}>
+              <div style={{ display: "flex", alignItems: "baseline", gap: 16 }}>
                 <span
                   style={{
                     fontFamily: HEADLINE_FONT,
-                    fontSize: 64,
+                    fontSize: 58,
                     fontWeight: 700,
                     color: YELLOW,
                     lineHeight: 1,
@@ -399,7 +435,7 @@ export const PoliticsCarousel: React.FC<CarouselDeck> = (deck) => {
                 <span
                   style={{
                     fontFamily: HEADLINE_FONT,
-                    fontSize: 48,
+                    fontSize: 44,
                     fontWeight: 700,
                     color: "#FFFFFF",
                     letterSpacing: "-0.035em",
@@ -411,12 +447,28 @@ export const PoliticsCarousel: React.FC<CarouselDeck> = (deck) => {
               </div>
             </div>
 
+            {deck.slide2Summary ? (
+              <div
+                style={{
+                  fontFamily: FONT_FAMILY,
+                  fontSize: 26,
+                  fontWeight: 400,
+                  color: "rgba(255,255,255,0.92)",
+                  lineHeight: 1.58,
+                  letterSpacing: "-0.02em",
+                  wordBreak: "keep-all",
+                }}
+              >
+                {renderRichProse(deck.slide2Summary, YELLOW)}
+              </div>
+            ) : null}
+
             {photo ? (
               <div
                 style={{
                   position: "relative",
                   width: 964,
-                  height: 360,
+                  height: deck.slide2Summary ? 290 : 360,
                   borderRadius: 14,
                   overflow: "hidden",
                   border: "1px solid rgba(255,255,255,0.2)",
@@ -440,7 +492,7 @@ export const PoliticsCarousel: React.FC<CarouselDeck> = (deck) => {
                       right: 12,
                       backgroundColor: "rgba(0,0,0,0.68)",
                       color: "rgba(255,255,255,0.85)",
-                      fontSize: 18,
+                      fontSize: 17,
                       padding: "4px 10px",
                       borderRadius: 5,
                     }}
@@ -482,13 +534,13 @@ export const PoliticsCarousel: React.FC<CarouselDeck> = (deck) => {
         >
           <TopBrandHeader brandName={brandName} rightLabel="02 / 핵심 쟁점" />
 
-          <div style={{ padding: "0 58px", display: "flex", flexDirection: "column", gap: 28 }}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              <div style={{ display: "flex", alignItems: "baseline", gap: 18 }}>
+          <div style={{ padding: "0 58px", display: "flex", flexDirection: "column", gap: 22 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <div style={{ display: "flex", alignItems: "baseline", gap: 16 }}>
                 <span
                   style={{
                     fontFamily: HEADLINE_FONT,
-                    fontSize: 66,
+                    fontSize: 58,
                     fontWeight: 700,
                     color: YELLOW,
                     lineHeight: 1,
@@ -499,7 +551,7 @@ export const PoliticsCarousel: React.FC<CarouselDeck> = (deck) => {
                 <span
                   style={{
                     fontFamily: HEADLINE_FONT,
-                    fontSize: 48,
+                    fontSize: 44,
                     fontWeight: 700,
                     color: "#FFFFFF",
                     letterSpacing: "-0.035em",
@@ -512,7 +564,7 @@ export const PoliticsCarousel: React.FC<CarouselDeck> = (deck) => {
               <div
                 style={{
                   fontFamily: FONT_FAMILY,
-                  fontSize: 29,
+                  fontSize: 27,
                   fontWeight: 700,
                   color: YELLOW,
                   letterSpacing: "-0.02em",
@@ -523,35 +575,51 @@ export const PoliticsCarousel: React.FC<CarouselDeck> = (deck) => {
               </div>
             </div>
 
+            {deck.slide3Summary ? (
+              <div
+                style={{
+                  fontFamily: FONT_FAMILY,
+                  fontSize: 25,
+                  fontWeight: 400,
+                  color: "rgba(255,255,255,0.92)",
+                  lineHeight: 1.56,
+                  letterSpacing: "-0.02em",
+                  wordBreak: "keep-all",
+                }}
+              >
+                {renderRichProse(deck.slide3Summary, "#FFFFFF")}
+              </div>
+            ) : null}
+
             {/* Pro / Push Card */}
             <div
               style={{
-                backgroundColor: "rgba(15, 23, 42, 0.78)",
+                backgroundColor: "rgba(15, 23, 42, 0.8)",
                 border: "1px solid rgba(56, 189, 248, 0.35)",
                 borderLeft: `7px solid ${SKY}`,
                 borderRadius: 14,
-                padding: "28px 32px",
+                padding: "22px 28px",
                 display: "flex",
                 flexDirection: "column",
-                gap: 14,
+                gap: 12,
               }}
             >
-              <div style={{ fontSize: 30, fontWeight: 800, color: SKY, letterSpacing: "-0.02em" }}>
+              <div style={{ fontSize: 27, fontWeight: 800, color: SKY, letterSpacing: "-0.02em" }}>
                 {deck.slide3Pro?.title || "찬성 · 추진 측 입장"}
               </div>
               {(deck.slide3Pro?.bullets || []).slice(0, 2).map((b, i) => (
                 <div
                   key={i}
                   style={{
-                    fontSize: 28,
-                    fontWeight: 500,
+                    fontSize: 25,
+                    fontWeight: 400,
                     color: "rgba(255,255,255,0.94)",
-                    lineHeight: 1.45,
+                    lineHeight: 1.5,
                     letterSpacing: "-0.02em",
                     wordBreak: "keep-all",
                   }}
                 >
-                  • {b}
+                  • {renderRichProse(b, "#FFFFFF")}
                 </div>
               ))}
             </div>
@@ -559,32 +627,32 @@ export const PoliticsCarousel: React.FC<CarouselDeck> = (deck) => {
             {/* Con / Concern Card */}
             <div
               style={{
-                backgroundColor: "rgba(15, 23, 42, 0.78)",
+                backgroundColor: "rgba(15, 23, 42, 0.8)",
                 border: "1px solid rgba(251, 113, 133, 0.35)",
                 borderLeft: `7px solid ${CORAL}`,
                 borderRadius: 14,
-                padding: "28px 32px",
+                padding: "22px 28px",
                 display: "flex",
                 flexDirection: "column",
-                gap: 14,
+                gap: 12,
               }}
             >
-              <div style={{ fontSize: 30, fontWeight: 800, color: CORAL, letterSpacing: "-0.02em" }}>
+              <div style={{ fontSize: 27, fontWeight: 800, color: CORAL, letterSpacing: "-0.02em" }}>
                 {deck.slide3Con?.title || "반대 · 우려 측 입장"}
               </div>
               {(deck.slide3Con?.bullets || []).slice(0, 2).map((b, i) => (
                 <div
                   key={i}
                   style={{
-                    fontSize: 28,
-                    fontWeight: 500,
+                    fontSize: 25,
+                    fontWeight: 400,
                     color: "rgba(255,255,255,0.94)",
-                    lineHeight: 1.45,
+                    lineHeight: 1.5,
                     letterSpacing: "-0.02em",
                     wordBreak: "keep-all",
                   }}
                 >
-                  • {b}
+                  • {renderRichProse(b, "#FFFFFF")}
                 </div>
               ))}
             </div>
@@ -615,13 +683,13 @@ export const PoliticsCarousel: React.FC<CarouselDeck> = (deck) => {
         >
           <TopBrandHeader brandName={brandName} rightLabel="03 / 향후 파장" />
 
-          <div style={{ padding: "0 58px", display: "flex", flexDirection: "column", gap: 26 }}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              <div style={{ display: "flex", alignItems: "baseline", gap: 18 }}>
+          <div style={{ padding: "0 58px", display: "flex", flexDirection: "column", gap: 20 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <div style={{ display: "flex", alignItems: "baseline", gap: 16 }}>
                 <span
                   style={{
                     fontFamily: HEADLINE_FONT,
-                    fontSize: 66,
+                    fontSize: 58,
                     fontWeight: 700,
                     color: YELLOW,
                     lineHeight: 1,
@@ -632,7 +700,7 @@ export const PoliticsCarousel: React.FC<CarouselDeck> = (deck) => {
                 <span
                   style={{
                     fontFamily: HEADLINE_FONT,
-                    fontSize: 48,
+                    fontSize: 44,
                     fontWeight: 700,
                     color: "#FFFFFF",
                     letterSpacing: "-0.035em",
@@ -645,7 +713,7 @@ export const PoliticsCarousel: React.FC<CarouselDeck> = (deck) => {
               <div
                 style={{
                   fontFamily: FONT_FAMILY,
-                  fontSize: 28,
+                  fontSize: 27,
                   fontWeight: 700,
                   color: YELLOW,
                   letterSpacing: "-0.02em",
@@ -656,8 +724,24 @@ export const PoliticsCarousel: React.FC<CarouselDeck> = (deck) => {
               </div>
             </div>
 
+            {deck.slide4Summary ? (
+              <div
+                style={{
+                  fontFamily: FONT_FAMILY,
+                  fontSize: 25,
+                  fontWeight: 400,
+                  color: "rgba(255,255,255,0.92)",
+                  lineHeight: 1.56,
+                  letterSpacing: "-0.02em",
+                  wordBreak: "keep-all",
+                }}
+              >
+                {renderRichProse(deck.slide4Summary, YELLOW)}
+              </div>
+            ) : null}
+
             {hasTwoPhotos ? (
-              <div style={{ display: "flex", gap: 16, width: 964, height: 270 }}>
+              <div style={{ display: "flex", gap: 16, width: 964, height: deck.slide4Summary ? 215 : 270 }}>
                 <div style={{ flex: 1, borderRadius: 12, overflow: "hidden", border: "1px solid rgba(255,255,255,0.2)" }}>
                   <Img
                     src={staticFile(deck.coverImagePath!)}
@@ -673,14 +757,14 @@ export const PoliticsCarousel: React.FC<CarouselDeck> = (deck) => {
               </div>
             ) : null}
 
-            <NumberedList items={deck.slide4Items || []} compact={hasTwoPhotos} />
+            <NumberedList items={deck.slide4Items || []} compact />
 
             <div
               style={{
-                fontSize: 22,
+                fontSize: 21,
                 fontWeight: 500,
                 color: "rgba(255,255,255,0.56)",
-                marginTop: 4,
+                marginTop: 2,
               }}
             >
               교차 검증 출처 · {(deck.sources || []).join(" · ")}

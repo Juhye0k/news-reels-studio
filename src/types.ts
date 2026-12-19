@@ -114,6 +114,7 @@ export interface CarouselDeck {
   coverTag: string;
   coverLine1: string;
   coverLine2Yellow: string;
+  coverLead?: string;
   coverTeaser: string;
   coverImagePath?: string;
   coverCredit?: string;
@@ -121,15 +122,18 @@ export interface CarouselDeck {
   storyCredit?: string;
   slide2Badge: string;
   slide2Title: string;
+  slide2Summary?: string;
   slide2Items: CarouselNumberedItem[];
   slide2Bridge: string;
   slide3Title: string;
   slide3Question: string;
+  slide3Summary?: string;
   slide3Pro: CarouselSideBlock;
   slide3Con: CarouselSideBlock;
   slide3Bridge: string;
   slide4Title: string;
   slide4Question: string;
+  slide4Summary?: string;
   slide4Items: CarouselNumberedItem[];
   sources: string[];
   caption: string;
