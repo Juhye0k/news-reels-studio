@@ -1,0 +1,77 @@
+{
+  "theme": "politics",
+  "slug": "sample-policy-brief",
+  "date": "2026-12-17",
+  "categoryBadge": "오늘의 쟁점 브리핑",
+  "headline": "국회 민생 지원법안, 재원·대상 놓고 여야 충돌",
+  "anchorImagePath": "anchor/anchor-chic-lavender.jpg",
+  "voice": "ko-KR-SunHiNeural",
+  "voiceRate": "+8%",
+  "sources": ["연합뉴스", "한국경제", "한겨레"],
+  "caption": "국회 상임위원회에서 충돌한 민생 지원 개정안의 구체적 내용과 양측 입장을 30초로 정리했습니다.\n\n#시사브리핑 #정치뉴스 #국회쟁점 #뉴스요약",
+  "hashtags": ["#시사브리핑", "#정치뉴스", "#국회쟁점", "#뉴스요약"],
+  "reviewNotes": [
+    "샘플 스토리보드입니다. 실제 업로드 전 당일 교차검증 기사로 생성하세요."
+  ],
+  "scenes": [
+    {
+      "id": "s1",
+      "layout": "anchor",
+      "role": "hook",
+      "kicker": "핵심 쟁점",
+      "visualTitle": "국회 민생 지원법안,\n여야 정면충돌 배경은?",
+      "visualBullets": ["상임위 법안 심사 본격화", "보편 vs 선별 지원 격돌"],
+      "narration": "오늘 국회 상임위에서 민생 지원 개정안을 두고 여야가 정면으로 맞붙었습니다. 구체적인 쟁점을 짚어드립니다.",
+      "subtitles": [
+        { "text": "민생 지원 개정안을 두고", "highlight": "민생 지원" },
+        { "text": "여야가 정면충돌했습니다", "highlight": "정면충돌" }
+      ],
+      "durationSec": 5.4
+    },
+    {
+      "id": "s2",
+      "layout": "media",
+      "role": "fact",
+      "kicker": "구체적 경위",
+      "visualTitle": "전 국민 지역화폐 vs 취약계층 선별",
+      "caseDetail": "12월 17일 소관 상임위 심사에서 1인당 25만 원 지급안과 약 13조 원 규모의 재원 조달 방식이 핵심 쟁점으로 떠올랐습니다.",
+      "mediaQuery": "korean national assembly parliament building",
+      "narration": "오늘 상임위 심사에서는 1인당 25만 원 지급안과 약 13조 원에 달하는 재원 조달 방식이 핵심 쟁점으로 테이블에 올랐습니다.",
+      "subtitles": [
+        { "text": "1인당 25만 원 지급안과", "highlight": "25만 원" },
+        { "text": "13조 원 재원 조달이 핵심입니다", "highlight": "13조 원" }
+      ],
+      "durationSec": 7.6
+    },
+    {
+      "id": "s3",
+      "layout": "media",
+      "role": "pro",
+      "kicker": "찬성 · 추진 측 입장",
+      "visualTitle": "골목상권 매출 회복이 최우선",
+      "caseDetail": "추진 측은 과거 재난지원금 지급 당시 자영업 매출이 단기 반등했던 사례를 들며, 지역화폐 형태의 선제 투입이 필요하다고 주장했습니다.",
+      "mediaQuery": "korean traditional market small business shop",
+      "narration": "추진 측은 과거 지원금 지급 당시 골목상권 매출이 반등한 사례를 들며, 지역화폐 형태의 선제적 소비 진작이 시급하다고 강조했습니다.",
+      "subtitles": [
+        { "text": "추진 측은 과거 매출 반등 사례로", "highlight": "추진 측" },
+        { "text": "선제적 지역화폐 투입을 주장합니다", "highlight": "지역화폐" }
+      ],
+      "durationSec": 7.6
+    },
+    {
+      "id": "s4",
+      "layout": "media",
+      "role": "con",
+      "kicker": "반대 · 우려 측 입장",
+      "visualTitle": "국채 발행 부담·물가 자극 우려",
+      "caseDetail": "반대 측은 세수 결손 상황에서 13조 원 추가 지출은 국채 발행과 물가 상승을 부른다며, 소상공인·저소득층 핀셋 지원으로 전환해야 한다고 반박했습니다.",
+      "mediaQuery": "south korea currency economy finance chart",
+      "narration": "반면 반대 측은 세수 부족 속 대규모 국채 발행은 물가를 자극할 수 있다며, 저소득층과 영세 소상공인에 집중하는 선별 지원이 맞다고 반박했습니다.",
+      "subtitles": [
+        { "text": "반대 측은 국채 부담·물가 우려로", "highlight": "반대 측" },
+        { "text": "취약계층 선별 지원을 요구했습니다", "highlight": "선별 지원" }
+      ],
+      "durationSec": 7.8
+    }
+  ]
+}

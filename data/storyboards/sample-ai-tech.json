@@ -1,0 +1,80 @@
+{
+  "theme": "ai-tech",
+  "slug": "sample-ai-workflow",
+  "date": "2026-12-17",
+  "categoryBadge": "AI · TECH BRIEF",
+  "headline": "무료 AI 에이전트로 계약서 검토 10초 단축",
+  "anchorImagePath": "anchor/anchor-chic-blue.jpg",
+  "voice": "ko-KR-SunHiNeural",
+  "voiceRate": "+10%",
+  "sources": ["TechCrunch", "전자신문"],
+  "caption": "실제 중소기업과 로펌 현장에서 도입 중인 무료 AI 문서 검토 사례를 정리했습니다.\n\n#AI뉴스 #AI에이전트 #업무자동화 #테크트렌드",
+  "hashtags": ["#AI뉴스", "#AI에이전트", "#업무자동화", "#테크트렌드"],
+  "reviewNotes": [
+    "샘플 스토리보드입니다. 실제 업로드 전 당일 기사로 생성하세요."
+  ],
+  "scenes": [
+    {
+      "id": "s1",
+      "layout": "anchor",
+      "role": "hook",
+      "kicker": "오늘의 AI 속보",
+      "visualTitle": "계약서 검토 4시간,\nAI로 10초 만에 끝",
+      "visualBullets": ["실제 현장 도입 사례 공개", "무료 티어 즉시 활용 가능"],
+      "narration": "변호사나 담당자가 네 시간씩 보던 계약서 검토, 이제 무료 AI로 십 초 만에 끝내는 현장이 늘고 있습니다.",
+      "subtitles": [
+        { "text": "4시간 걸리던 계약서 검토,", "highlight": "4시간" },
+        { "text": "이제 10초 만에 끝납니다", "highlight": "10초 만에" }
+      ],
+      "durationSec": 5.2
+    },
+    {
+      "id": "s2",
+      "layout": "media",
+      "role": "case",
+      "kicker": "실제 적용 사례",
+      "visualTitle": "독소 조항 3건 자동 검출",
+      "caseDetail": "국내 IT 스타트업 A사 시범 도입 결과, 20페이지 분량 용역계약서 검토 시간이 4시간에서 10초로 줄었습니다.",
+      "statValue": "99%↓",
+      "statLabel": "초안 검토 시간",
+      "mediaQuery": "business contract laptop office",
+      "narration": "실제로 한 국내 IT 스타트업이 시범 도입한 결과, 스무 페이지짜리 용역계약서에서 독소 조항 세 건을 단 십 초 만에 찾아냈습니다.",
+      "subtitles": [
+        { "text": "20페이지 계약서에서", "highlight": "20페이지" },
+        { "text": "독소 조항 3건을 10초에 검출", "highlight": "독소 조항 3건" }
+      ],
+      "durationSec": 7.4
+    },
+    {
+      "id": "s3",
+      "layout": "media",
+      "role": "compare",
+      "kicker": "비용·속도 비교",
+      "visualTitle": "기존 외부 자문 vs AI 1차 검토",
+      "compareLeft": { "label": "기존 방식", "value": "건당 30~50만 원 · 2일 소요" },
+      "compareRight": { "label": "AI 1차 검토", "value": "무료 티어 · 10초 위험 체크" },
+      "mediaQuery": "artificial intelligence data analytics screen",
+      "narration": "기존에 외부 자문으로 건당 삼십만 원 이상 들던 초안 체크를, 이제 무료 AI로 먼저 걸러낸 뒤 핵심 조항만 전문가에게 맡깁니다.",
+      "subtitles": [
+        { "text": "건당 30만 원 들던 초안 체크,", "highlight": "30만 원" },
+        { "text": "AI로 먼저 걸러내고 전문가 확인", "highlight": "AI로 먼저" }
+      ],
+      "durationSec": 7.6
+    },
+    {
+      "id": "s4",
+      "layout": "media",
+      "role": "tip",
+      "kicker": "현장 활용 주의점",
+      "visualTitle": "민감 정보 가리고 핵심 조항만 점검",
+      "caseDetail": "회사명·주민번호 등 개인정보는 마스킹한 뒤 업로드하고, 최종 서명 전에는 반드시 법무 검토를 거치는 것이 안전합니다.",
+      "mediaQuery": "cybersecurity digital privacy lock",
+      "narration": "단, 무료 버전은 개인정보와 금액을 가린 뒤 업로드하고, 최종 계약 직전에는 반드시 전문가 확인을 거치는 것이 원칙입니다.",
+      "subtitles": [
+        { "text": "민감 정보는 반드시 가리고,", "highlight": "민감 정보" },
+        { "text": "최종 서명 전 전문가 확인 필수", "highlight": "전문가 확인" }
+      ],
+      "durationSec": 6.8
+    }
+  ]
+}

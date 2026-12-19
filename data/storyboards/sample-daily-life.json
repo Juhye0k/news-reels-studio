@@ -1,0 +1,31 @@
+{
+  "theme": "daily-life",
+  "slug": "sample-daily-life-transit-benefit",
+  "date": "2026-12-18",
+  "categoryBadge": "12월 18일 오늘의 1분 뉴스 · 생활",
+  "headline": "대중교통 환급 혜택 확대 총정리",
+  "headlineTop": "대중교통 환급 혜택",
+  "headlineBottom": "모르면 손해 보는 3가지",
+  "sources": ["연합뉴스"],
+  "caption": "대중교통 환급 혜택이 확대됩니다.\n\n핵심 정리\n· 월 15회 이상 이용 시 최대 30% 환급\n· 청년·다자녀 가구 추가 적립 확대\n· 카드 등록 후 자동 적용\n\n출퇴근 교통비를 꽤 줄일 수 있습니다.\n\n출처: 연합뉴스\n#생활뉴스 #교통비 #지원금 #오늘의1분뉴스",
+  "hashtags": ["#생활뉴스", "#교통비", "#지원금", "#오늘의1분뉴스"],
+  "scenes": [
+    {
+      "id": "s1",
+      "layout": "media",
+      "visualMode": "article-highlight",
+      "role": "hook",
+      "kicker": "12월 18일 생활 뉴스",
+      "visualTitle": "대중교통 환급 기준 개편",
+      "articleExcerpt": "월 15회 이상 대중교통을 이용하면 이용 금액의 최대 30%를 돌려받는 환급 혜택이 확대 적용됩니다.",
+      "highlightQuote": "이용 금액의 최대 30%를 돌려받는 환급 혜택",
+      "narration": "12월 18일 오늘의 1분 뉴스, 대중교통 환급 혜택 확대 소식입니다.",
+      "subtitles": [
+        { "text": "12월 18일 오늘의", "highlight": "12월 18일" },
+        { "text": "1분 뉴스,", "highlight": "1분 뉴스" },
+        { "text": "대중교통 환급 소식입니다.", "highlight": "대중교통 환급" }
+      ],
+      "durationSec": 4.2
+    }
+  ]
+}
