@@ -96,8 +96,12 @@ export const CAROUSEL_WIDTH = 1080;
 export const CAROUSEL_HEIGHT = 1350;
 
 export interface CarouselNumberedItem {
-  context: string;
+  /** Short punchy point title (e.g., "방미 중 5명째 임명 재가") */
   headline: string;
+  /** Expanded plain-Korean 1~2 sentence explanation (no repetition!) */
+  detail?: string;
+  /** Backward-compat short context line if detail is absent */
+  context?: string;
   accentWord?: string;
 }
 
@@ -122,18 +126,16 @@ export interface CarouselDeck {
   storyCredit?: string;
   slide2Badge: string;
   slide2Title: string;
-  slide2Summary?: string;
   slide2Items: CarouselNumberedItem[];
   slide2Bridge: string;
   slide3Title: string;
   slide3Question: string;
-  slide3Summary?: string;
   slide3Pro: CarouselSideBlock;
   slide3Con: CarouselSideBlock;
+  slide3Note?: string;
   slide3Bridge: string;
   slide4Title: string;
   slide4Question: string;
-  slide4Summary?: string;
   slide4Items: CarouselNumberedItem[];
   sources: string[];
   caption: string;
