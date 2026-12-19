@@ -114,6 +114,14 @@ export async function generatePoliticsCarousel(options = {}) {
   } = options;
 
   const targetCount = Math.max(3, Math.min(5, Number(storyCount) || 4));
+  const safeSlug = `daily-briefing-${dateStr}`;
+  const outDir = path.resolve("output", "carousel", dateStr, safeSlug);
+  const deckPath = path.join(outDir, "carousel.json");
+  if (skipFetch && !dryRun && process.env.CAROUSEL_REUSE_DECK === "true") {
+    const deck = JSON.parse(fs.readFileSync(deckPath, "utf8"));
+    if (deck.date !== dateStr || deck.stories.length !== targetCount) throw new Error("Deck date or story count mismatch");
+    return renderDeck(deck, outDir, deckPath, false);
+  }
   const rawPath = path.resolve(process.cwd(), "data", "briefs", dateStr, "raw-politics.json");
   if (!skipFetch && !fs.existsSync(rawPath)) {
     const fetchRes = spawnSync(process.execPath, ["scripts/fetch-news.mjs", "--theme", "politics"], {
@@ -173,8 +181,8 @@ ${JSON.stringify(compact, null, 2)}`
   );
 
   const selectedList = Array.isArray(pass1.selectedStories) ? pass1.selectedStories.slice(0, targetCount) : [];
-  if (selectedList.length === 0) {
-    throw new Error("Pass 1 returned 0 stories for daily digest carousel");
+  if (selectedList.length !== targetCount) {
+    throw new Error("Pass 1 returned wrong story count for daily digest carousel");
   }
 
   // Enrich full article bodies for each of the selected stories
@@ -222,11 +230,11 @@ ${storiesPromptBlock}
 1. **중복 금지**: 각 슬라이드 안의 3개 포인트(\`points[0~2]\`)는 서로 다른 역할로 구성하세요:
    - \`1번\`: 무슨 일이 벌어졌는지 (날짜·인물·직책·수치 포함)
    - \`2번\`: 왜 쟁점이 되거나 중요한지 (찬반·핵심 이유)
-   - \`3번\`: 앞으로 어떻게 되거나 우리에게 어떤 영향이 있는지
+   - \`3번\`: 기사에서 확인되는 다음 일정이나 영향. 근거가 없으면 별도의 사실을 쓰고 추측하지 마세요.
 2. **AI 상투어 절대 금지**:
    - ❌ 금지: "핵심 정치 이슈", "팽팽한 공방전", "정국 경색", "새로운 뇌관", "후폭풍 수습", "본격화 전망", "갈등 고조", "파장이 예상", "귀추가 주목", "~지적했습니다", "~전망입니다", "~입장을 보이고 있습니다"
    - ✅ 사람 에디터 문체: \`~했어요\`, \`~했는데요\`, \`~라는 거예요\`, \`~될 수 있어요\`, \`~걸려 있어요\`처럼 또렷하고 쉬운 해요체!
-3. **각 뉴스 제목(\`title\`)은 표지 목차(TOC)에도 그대로 들어가므로 10~18자로 임팩트 있고 한눈에 사건이 드러나게 작성하세요!**
+3. **각 뉴스 제목(\`title\`)은 표지 목차(TOC)에도 그대로 들어가므로 10~15자로 임팩트 있고 한눈에 사건이 드러나게 작성하세요!**
 
 출력 JSON 스키마:
 {
@@ -235,26 +243,19 @@ ${storiesPromptBlock}
   "stories": [
     {
       "tag": "분야 태그 (4~8자, 예: 외교 · 안보 / 국내 정치 / 경제 · 금융 / 국회 · 정책)",
-      "title": "뉴스 제목 (10~18자, 사건이 바로 보이게)",
-      "subtitle": "한 줄 핵심 요약 (18~30자, 노란색 강조 부제)",
+      "art": "법원·사법은 justice, 인사·임명은 appointment, 국제·외교는 globe, 그 외는 photo",
+      "title": "뉴스 제목 (10~15자, 사건이 바로 보이게)",
       "points": [
         {
-          "headline": "핵심 포인트 1 소제목 (10~17자)",
-          "detail": "처음 보는 사람도 이해되는 구체적 1~2문장 설명 (44~70자, 날짜·인물·수치 포함, 해요체, 핵심 1곳 **볼드** 가능)",
-          "accentWord": "headline 안의 강조 키워드 1개"
+          "detail": "처음 보는 사람도 이해되는 구체적 1~2문장 설명 (35~52자, 날짜·인물·수치 포함, 해요체, 핵심 1곳 **볼드** 가능)"
         },
         {
-          "headline": "핵심 포인트 2 소제목 (10~17자)",
-          "detail": "왜 쟁점이거나 중요한지 구체적 1~2문장 설명 (44~70자, 해요체)",
-          "accentWord": "headline 안의 강조 키워드 1개"
+          "detail": "왜 쟁점이거나 중요한지 구체적 1~2문장 설명 (35~52자, 해요체)"
         },
         {
-          "headline": "핵심 포인트 3 소제목 (10~17자)",
-          "detail": "향후 일정·변수·영향 구체적 1~2문장 설명 (44~70자, 해요체)",
-          "accentWord": "headline 안의 강조 키워드 1개"
+          "detail": "향후 일정·변수·영향 구체적 1~2문장 설명 (35~52자, 해요체)"
         }
       ],
-      "note": "선택: 배경 제도나 용어를 1줄로 보충할 내용이 있으면 작성 (30~52자, 없으면 빈 문자열)",
       "sources": ["언론사1", "언론사2"]
     }
   ],
@@ -263,7 +264,6 @@ ${storiesPromptBlock}
 }`
   );
 
-  const safeSlug = `daily-briefing-${dateStr}`;
   const mediaRelDir = path.join("media", `carousel-${safeSlug}`);
   const mediaAbsDir = path.resolve(process.cwd(), "public", mediaRelDir);
   fs.mkdirSync(mediaAbsDir, { recursive: true });
@@ -279,19 +279,24 @@ ${storiesPromptBlock}
     "Seoul City Hall South Korea",
   ];
 
+  let coverImagePath, coverCredit;
   const finalStories = [];
   const rawStories = Array.isArray(deckJson.stories) ? deckJson.stories : [];
 
+  if (rawStories.length !== targetCount) throw new Error("Wrong carousel story count");
   for (let i = 0; i < rawStories.length; i++) {
     const st = rawStories[i];
     const meta = enrichedStories[i] || {};
+    const art = ["justice", "appointment", "globe"].includes(st.art) ? st.art : undefined;
     let candidates = (meta.sourceMedia || []).filter((m) => m.kind === "image" && m.url);
 
-    if (isCopyrightSafeMode() && candidates.length === 0) {
+    if (art && i > 0) {
+      candidates = [];
+    } else if (isCopyrightSafeMode()) {
       const queries = [meta.photoQuery, fallbackPool[i % fallbackPool.length]].filter(Boolean);
       console.log(`  [COPYRIGHT-SAFE ${i + 1}/${rawStories.length}] Searching CC photos (${queries[0]})...`);
       const safeHits = await searchCopyrightSafePhotos(queries, 5);
-      candidates = [...candidates, ...safeHits];
+      candidates = safeHits;
     }
 
     let imagePath = "";
@@ -307,14 +312,17 @@ ${storiesPromptBlock}
       }
     }
 
+    if (i === 0 && imagePath) {
+      coverImagePath = imagePath;
+      coverCredit = imageCredit;
+    }
     finalStories.push({
+      art,
       tag: st.tag || meta.tag || "주요 뉴스",
       title: st.title || meta.topic || `핵심 뉴스 ${i + 1}`,
-      subtitle: st.subtitle || "",
-      imagePath: imagePath || undefined,
-      imageCredit: imageCredit || undefined,
+      imagePath: art ? undefined : imagePath || undefined,
+      imageCredit: art ? undefined : imageCredit || undefined,
       points: Array.isArray(st.points) ? st.points.slice(0, 3) : [],
-      note: st.note ? String(st.note).trim() : undefined,
       sources: Array.from(
         new Set(
           (Array.isArray(st.sources) && st.sources.length > 0
@@ -335,18 +343,23 @@ ${storiesPromptBlock}
     brandSubtitle: process.env.CAROUSEL_BRAND_SUBTITLE || "매일 아침 8시 · 오늘 꼭 알아야 할 핵심 뉴스",
     coverHeadline: deckJson.coverHeadline || "오늘의 핵심 뉴스",
     coverSubline: deckJson.coverSubline || `${finalStories.length}가지 한눈에 정리`,
-    coverImagePath: finalStories[0]?.imagePath || undefined,
-    coverCredit: finalStories[0]?.imageCredit || undefined,
+    coverImagePath,
+    coverCredit,
     stories: finalStories,
     caption: deckJson.caption || "",
     hashtags: Array.isArray(deckJson.hashtags) ? deckJson.hashtags : ["#데일리뉴스", "#아침뉴스"],
   };
 
-  const outDir = path.resolve(process.cwd(), "output", "carousel", dateStr, safeSlug);
   fs.mkdirSync(outDir, { recursive: true });
-  const deckPath = path.join(outDir, "carousel.json");
   fs.writeFileSync(deckPath, JSON.stringify(deck, null, 2), "utf8");
 
+  return renderDeck(deck, outDir, deckPath, true);
+}
+
+async function renderDeck(deck, outDir, deckPath, recordHistory) {
+  const {date: dateStr, slug: safeSlug, stories: finalStories} = deck;
+  const [, month, day] = dateStr.split("-").map(Number);
+  const krShortDate = `${month}월 ${day}일`;
   const captionPath = path.join(outDir, "caption.txt");
   const rawFullCaption = String(deck.caption || "").includes("#")
     ? String(deck.caption).trim()
@@ -383,7 +396,7 @@ ${storiesPromptBlock}
     slidePaths.push(outSlide);
   }
 
-  recordPublishedHistory({
+  if (recordHistory) recordPublishedHistory({
     theme: "daily-briefing-carousel",
     date: dateStr,
     slug: safeSlug,

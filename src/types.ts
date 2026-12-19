@@ -96,15 +96,16 @@ export const CAROUSEL_WIDTH = 1080;
 export const CAROUSEL_HEIGHT = 1350;
 
 export interface CarouselStoryPoint {
-  headline: string;
+  headline?: string;
   detail: string;
   accentWord?: string;
 }
 
 export interface CarouselStorySlide {
+  art?: "globe" | "justice" | "appointment";
   tag: string;
   title: string;
-  subtitle: string;
+  subtitle?: string;
   imagePath?: string;
   imageCredit?: string;
   points: CarouselStoryPoint[];
