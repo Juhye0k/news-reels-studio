@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { isCopyrightSafeMode, isSafeMediaUrl } from "./copyright-safe-media.mjs";
 
 const OFFICIAL_DOMAIN_LABELS = [
   [/blog\.google|deepmind\.google|ai\.google/i, "Google 공식 블로그"],
@@ -225,6 +226,8 @@ function extractMediaAndOfficialLinks(rawHtml = "", mainScopeHtml = "", pageUrl 
     const abs = resolveAbsoluteUrl(rawUrl, pageUrl);
     if (!abs || seenUrls.has(abs)) return;
     if (kind === "image" && JUNK_IMG_REGEX.test(abs)) return;
+    // Copyright-safe mode: block commercial press-agency / news-outlet copyrighted photos
+    if (isCopyrightSafeMode() && kind === "image" && !isSafeMediaUrl(abs)) return;
     seenUrls.add(abs);
     media.push({
       url: abs,

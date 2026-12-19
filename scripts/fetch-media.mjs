@@ -4,6 +4,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { loadDotEnv } from "./curate-and-script.mjs";
+import { isCopyrightSafeMode, isSafeMediaUrl, searchCopyrightSafePhotos } from "./copyright-safe-media.mjs";
 
 const MANUAL_EXTS = [".mp4", ".webm", ".mov", ".jpg", ".jpeg", ".png", ".webp"];
 
@@ -356,6 +357,9 @@ export async function populateStoryboardMedia(storyboardPath, options = {}) {
       const item = sourcePool[idx];
       usedSourceIndexes.add(idx);
       if (!item?.url) continue;
+      if (isCopyrightSafeMode() && (item.kind || "image") === "image" && !isSafeMediaUrl(item.url)) {
+        continue;
+      }
       try {
         const dl = await downloadMediaBuffer(item.url, item.kind || "image", item.sourcePage || "");
         if (usedHashes.has(dl.hash)) continue;
@@ -431,6 +435,28 @@ export async function populateStoryboardMedia(storyboardPath, options = {}) {
       }
     }
 
+    // Tier 3.5: Copyright-Safe Open-License Landscape Photo (Wikimedia Commons CC0/CC-BY · Openverse CC)
+    if (!fetched && isCopyrightSafeMode()) {
+      try {
+        const safeHits = await searchCopyrightSafePhotos([query], 3);
+        for (const hit of safeHits) {
+          try {
+            const dl = await downloadMediaBuffer(hit.url, "image");
+            if (usedHashes.has(dl.hash)) continue;
+            usedHashes.add(dl.hash);
+            const dest = path.join(publicMediaDir, `${scene.id}.${dl.ext}`);
+            fs.writeFileSync(dest, dl.buf);
+            fetched = { kind: "image", ext: dl.ext, credit: hit.credit || "Wikimedia Commons (CC)", isSafeOpen: true };
+            break;
+          } catch {
+            continue;
+          }
+        }
+      } catch (err) {
+        console.warn(`  [WARN] Copyright-safe photo search failed for ${scene.id}: ${err.message}`);
+      }
+    }
+
     if (fetched) {
       const rel = `media/${mediaDirName}/${scene.id}.${fetched.ext}`;
       if (fetched.kind === "video") {
@@ -440,7 +466,7 @@ export async function populateStoryboardMedia(storyboardPath, options = {}) {
       }
       scene.visualMode = "media";
       scene.mediaCredit = fetched.credit;
-      const tierTag = fetched.isOriginal ? "ORIGINAL" : "VIDEO";
+      const tierTag = fetched.isOriginal ? "ORIGINAL" : fetched.isSafeOpen ? "CC-SAFE" : "VIDEO";
       console.log(`  [MEDIA:${tierTag}] ${scene.id} -> ${rel} (${fetched.credit})`);
     } else {
       // No authentic original media available -> cleanly promote to Editorial Card instead of irrelevant stock photo!

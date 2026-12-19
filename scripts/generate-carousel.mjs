@@ -10,6 +10,11 @@ import {
   recordPublishedHistory,
 } from "./curate-and-script.mjs";
 import { enrichArticles } from "./enrich-article.mjs";
+import {
+  appendAiDisclosure,
+  isCopyrightSafeMode,
+  searchCopyrightSafePhotos,
+} from "./copyright-safe-media.mjs";
 
 function extractJsonObject(text) {
   const cleaned = String(text || "")
@@ -185,7 +190,11 @@ export async function generatePoliticsCarousel(options = {}) {
 3) 이미 다룬 주제 제외: ${mergedExcludes.join(" / ") || "없음"}
 
 JSON 형식:
-{ "selectedTopic": "핵심 주제", "articleIndices": [1, 3] }
+{
+  "selectedTopic": "핵심 주제",
+  "articleIndices": [1, 3],
+  "safeMediaQueries": ["English Wikimedia Commons query 1 (e.g. National Assembly of South Korea)", "English query 2 (e.g. South Korea diplomacy Seoul)"]
+}
 
 기사 목록:
 ${JSON.stringify(compact, null, 2)}`
@@ -264,7 +273,15 @@ ${enriched
   const mediaAbsDir = path.resolve(process.cwd(), "public", mediaRelDir);
   fs.mkdirSync(mediaAbsDir, { recursive: true });
 
-  const photoCandidates = (sourceMedia || []).filter((m) => m.kind === "image" && m.url);
+  let photoCandidates = (sourceMedia || []).filter((m) => m.kind === "image" && m.url);
+  if (isCopyrightSafeMode() && photoCandidates.length < 2) {
+    const safeQueries = Array.isArray(pass1.safeMediaQueries) ? pass1.safeMediaQueries : [];
+    console.log(
+      `  [COPYRIGHT-SAFE] Searching open-license Wikimedia/Openverse photos (${safeQueries.join(" | ") || "Korea politics"})...`
+    );
+    const safePhotos = await searchCopyrightSafePhotos(safeQueries, 4);
+    photoCandidates = [...photoCandidates, ...safePhotos];
+  }
   let coverImagePath = "";
   let coverCredit = "";
   let storyImagePath = "";
@@ -307,9 +324,10 @@ ${enriched
   fs.writeFileSync(deckPath, JSON.stringify(deck, null, 2), "utf8");
 
   const captionPath = path.join(outDir, "caption.txt");
-  const fullCaption = String(deck.caption || "").includes("#")
+  const rawFullCaption = String(deck.caption || "").includes("#")
     ? String(deck.caption).trim()
     : `${String(deck.caption || "").trim()}\n${(deck.hashtags || []).join(" ")}`.trim();
+  const fullCaption = appendAiDisclosure(rawFullCaption);
   fs.writeFileSync(captionPath, fullCaption + "\n", "utf8");
 
   // Render all 5 slides using Remotion bundle + renderStill (bundles ONLY once!)

@@ -439,7 +439,7 @@ ${originalMediaSummary}
 3. **시각 모드 교차 배치 (\`visualMode\` + \`sourceMediaIndex\` 필수 지정 — 원본 사진/영상 최대 활용!):**
    - 확보된 실제 원본 자료가 ${sourceMedia.length}건이므로, \`s1~s5\` 중 **반드시 ${recommendedMediaSlots}개 씬(예: s1${recommendedMediaSlots >= 2 ? ", s3" : ""}${recommendedMediaSlots >= 3 ? ", s4" : ""}${recommendedMediaSlots >= 4 ? ", s5" : ""})을 \`"visualMode": "media"\`**로 지정하고, 위 원본 자료 번호 중 내용과 가장 잘 맞는 번호를 \`"sourceMediaIndex": 1\`(1부터 시작, 씬 간 중복 금지)로 매칭하세요!
    - 나머지 1~2개 본론 씬에는 내용에 가장 잘 어울리는 에디토리얼 카드를 교차 지정하세요:
-     * **\`"article-highlight"\`** (최소 1개 씬 필수!): 원문 기사의 실제 핵심 단락 1~2문장(\`articleExcerpt\`, 50~110자) + 형광펜으로 칠할 핵심 구절(\`highlightQuote\`, 반드시 \`articleExcerpt\` 안에 정확히 포함!)
+     * **\`"article-highlight"\`** (최소 1개 씬 필수!): 저작권 공정 이용(단문 인용) 원칙에 따라 원문 핵심 1문장 이내(\`articleExcerpt\`, 반드시 **70자 이하**)만 짧게 인용하고, 형광펜으로 칠할 핵심 구절(\`highlightQuote\`, \`articleExcerpt\` 안에 정확히 포함)을 지정하세요. 모든 나레이션과 본문은 기사 원문을 복제하지 말고 완전히 새로운 문장으로 재서술하세요!
      * **\`"spec-board"\`**: 대형 수치(\`statValue\`, \`statLabel\`) + 한눈에 읽히는 핵심 포인트 3개(\`visualBullets\`, 각 12~26자)
      * **\`"compare-card"\`**: 기존 vs 변화 또는 찬성 vs 반대 비교(\`compareLeft: { label, value }\`, \`compareRight: { label, value }\`)
 4. **s1 (\`"role": "hook"\`, 3.5~5초, 1문장 — 당일 날짜 뉴스 오프닝):** 대사(\`narration\`)는 반드시 **\`"${krMonthDay} 오늘의 1분 뉴스, [핵심 주제]입니다."\`** 형식으로 시작하세요. (공백 제외 25~50자)

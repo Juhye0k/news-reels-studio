@@ -8,6 +8,7 @@ import { alignStoryboardSubtitles } from "./align-subtitles.mjs";
 import { populateStoryboardMedia } from "./fetch-media.mjs";
 import { generateOpeningLipSync } from "./generate-lipsync.mjs";
 import { validateHarness, formatHarnessReport } from "./validate-harness.mjs";
+import { appendAiDisclosure } from "./copyright-safe-media.mjs";
 
 async function rebindExistingAudio(storyboard) {
   const audioDirName = `${storyboard.theme}-${storyboard.slug}`;
@@ -248,9 +249,10 @@ async function main() {
       !hasSourceLine && storyboard.sources?.length
         ? `\n\n출처: ${storyboard.sources.join(" · ")}`
         : "";
-    const fullCaption = cleanCaption.includes("#")
+    const rawFullCaption = cleanCaption.includes("#")
       ? `${cleanCaption}${sourceFooter}`.trim()
       : `${cleanCaption}${sourceFooter}\n${hashtagsLine}`.trim();
+    const fullCaption = appendAiDisclosure(rawFullCaption);
     fs.writeFileSync(captionPath, fullCaption + "\n", "utf8");
 
     const reviewPath = path.join(outDir, "REVIEW.md");

@@ -66,6 +66,7 @@ jobs:
           DAILY_CAROUSEL_COUNT: "1"
           DAILY_SCHEDULE_SLOTS: "08:00,08:02"
           CAROUSEL_SCHEDULE_TIME: "08:05"
+          COPYRIGHT_SAFE_MODE: "true"
           YT_POLITICS_PRIVACY: ${{ secrets.YT_POLITICS_PRIVACY || 'public' }}
           YOUTUBE_PRIVACY_STATUS: ${{ secrets.YOUTUBE_PRIVACY_STATUS || 'public' }}
           ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}

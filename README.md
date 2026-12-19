@@ -21,7 +21,7 @@
 
 <br/>
 
-[서비스 소개](#-서비스-소개) · [시연 화면 (GIF)](#-서비스-시연-화면) · [시스템 아키텍처](#-시스템-아키텍처) · [동작 흐름](#-파이프라인-동작-흐름) · [트러블슈팅](#-트러블슈팅--엔지니어링-의사결정) · [기술 스택](#-기술-스택) · [빠른 시작](#-빠른-시작)
+[서비스 소개](#-서비스-소개) · [시연 화면 (GIF)](#-서비스-시연-화면) · [시스템 아키텍처](#-시스템--cicd-아키텍처) · [동작 흐름](#-파이프라인-동작-흐름) · [저작권·AI 윤리 설계](#-저작권--ai-윤리--플랫폼-정책-안전-설계) · [트러블슈팅](#-트러블슈팅--엔지니어링-의사결정) · [기술 스택](#-기술-스택) · [빠른 시작](#-빠른-시작)
 
 </div>
 
@@ -139,6 +139,21 @@ sequenceDiagram
 
 ---
 
+## ⚖️ 저작권 · AI 윤리 · 플랫폼 정책 안전 설계
+
+자동화 뉴스 미디어 파이프라인을 실제로 클라우드 운영하면서 발생할 수 있는 **저작권 침해·선거법 리스크·플랫폼 수익화 제한·라이선스 이슈**를 사전에 식별하고, 코드 레벨에서 강제되는 안전장치(Guardrails)로 반영했습니다.
+
+| 영역 | 잠재 리스크 | 코드 · 운영 레벨 해결 설계 |
+| :--- | :--- | :--- |
+| **1. 보도사진 저작권** | 언론사·통신사(연합뉴스·뉴시스 등)의 유료 보도사진 무단 전재 시 저작권 분쟁 위험 | **`COPYRIGHT_SAFE_MODE=true` 기본 적용** ([copyright-safe-media.mjs](scripts/copyright-safe-media.mjs), [enrich-article.mjs](scripts/enrich-article.mjs), [fetch-media.mjs](scripts/fetch-media.mjs)) — 상업 언론사 이미지 도메인을 자동 차단하고, **공공누리(`.go.kr`/`korea.kr`) · Wikimedia Commons(`CC0`/`CC-BY`) · Openverse(`CC`) · Remotion 코드 인포그래픽**만 허용 |
+| **2. 기사 원문 저작권** | 기사 문장을 그대로 복제·낭독할 경우 2차 저작물 침해 소지 | **공정 이용 단문 인용 가드** ([curate-and-script.mjs](scripts/curate-and-script.mjs)) — `article-highlight` 인용구를 **70자 이내 1문장 + 출처 명시**로 제한하고, 모든 나레이션·캐러셀·캡션은 복수 기사 팩트를 기반으로 완전 재서술(Paraphrasing) |
+| **3. AI 생성 고지 & 정치 중립성** | 유튜브/인스타의 AI 합성 미디어 고지 의무 및 정치 이슈 편향·공직선거법(AI 딥페이크/허위사실) 리스크 | **자동 고지 문구 삽입 & 다중 언론 교차 검증** — [render-reel.mjs](scripts/render-reel.mjs)와 [generate-carousel.mjs](scripts/generate-carousel.mjs)가 모든 캡션 하단에 `AI 요약·음성 활용 및 정치적 중립성 고지`를 자동 부착하며, 실존 정치인 AI 얼굴/음성 딥페이크를 일절 사용하지 않음. 선거기간에는 `YT_POLITICS_PRIVACY=unlisted` 또는 비정치 테마(`ai-tech`/`daily-life`) 전환 지원 |
+| **4. TTS 상업 라이선스** | Typecast 무료 티어는 비상업적(Non-commercial) 용도 제한 | **프로바이더 교체 추상화** ([generate-tts.mjs](scripts/generate-tts.mjs)) — 포트폴리오·비영리 운영은 무료 티어로 유지하되, 채널 수익화·협찬 전환 시 `.env`의 `TTS_PROVIDER`만 변경해 Typecast 유료 API 또는 Gemini TTS로 무중단 전환 가능 |
+| **5. 플랫폼 반복 콘텐츠 정책** | YouTube/Instagram의 대량 복제·저품질 AI 슬롭(Slop) 채널 수익화 제한 | **변형적 가치(Transformative Value) 구조화** — 단순 기사 낭독 대신 `① 2개+ 언론 교차 요약 → ② 찬반/쟁점 비교 카드 → ③ 시민 체감 영향 → ④ 4:5 매거진 캐러셀`의 독자 포맷으로 재구성 |
+| **6. 크롤링 예의 & 보안 위생** | 과도한 스크래핑 부하 및 API 키·OAuth 토큰 유출 위험 | **1일 1회 저빈도 수집** (`06:17 KST` 선정 기사 2~3건만 조회) + GitHub Secrets 분리 관리 + `.env` 및 렌더링 산출물 `.gitignore` 영구 제외 |
+
+---
+
 ## 🛠 트러블슈팅 & 엔지니어링 의사결정
 
 실제 클라우드 운영과 SNS 발행 과정에서 마주친 문제와 해결 기록입니다.
@@ -228,14 +243,16 @@ news-reels-studio/
 ├── public/fonts/                   # 로컬 번들 방송용 한글 폰트 (GmarketSans + Pretendard 4종)
 ├── scripts/
 │   ├── fetch-news.mjs              # 8개 피드 수집 & 다수 언론 교차 보도(multiOutletCount) 랭킹
-│   ├── enrich-article.mjs          # 균형 HTML 파서 기반 원문 본문 & 원본 보도사진 크롤러
-│   ├── curate-and-script.mjs       # 2-Pass 대본·상세 본문 생성 + 중복 물리 필터링 + 3단 모델 폴백
+│   ├── copyright-safe-media.mjs    # 저작권 안전 도메인 필터 · Wikimedia/Openverse CC 수집 · AI 고지 삽입
+│   ├── enrich-article.mjs          # 균형 HTML 파서 기반 원문 본문 & 저작권 안전 미디어 추출
+│   ├── curate-and-script.mjs       # 2-Pass 대본·상세 본문 생성 + 공정 이용 70자 인용 가드 + 3단 폴백
 │   ├── validate-harness.mjs        # 8종 결정론적 품질 검수 & 1-shot Auto-Repair 게이트
 │   ├── generate-tts.mjs            # Typecast / Gemini / Edge 멀티 프로바이더 음성 합성
 │   ├── align-subtitles.mjs         # gemini-transcribe-1 밀리초 단어 정렬 → 절 단위 2줄 자막 청킹
-│   ├── fetch-media.mjs             # 원본 보도사진 우선 매칭 & 에디토리얼 카드 자동 승격
-│   ├── render-reel.mjs             # Remotion 렌더링 + caption.txt / REVIEW.md 패키징 + 중간 파일 정리
-│   ├── upload-zernio.mjs           # R2 Presign 업로드 & 08:00/08:02 KST 멀티 플랫폼 예약 발행
+│   ├── fetch-media.mjs             # 저작권 안전 CC/공공누리 미디어 매칭 & 에디토리얼 카드 자동 승격
+│   ├── generate-carousel.mjs       # 8AM 데일리뉴스 4:5 5장 매거진 카드뉴스 캐러셀 자동 생성 (TTS 0원)
+│   ├── render-reel.mjs             # Remotion 렌더링 + AI 고지 포함 caption.txt / REVIEW.md 패키징
+│   ├── upload-zernio.mjs           # R2 Presign 업로드 & 08:00/08:02/08:05 KST 영상+캐러셀 예약 발행
 │   ├── recommend-topics.mjs        # 오늘의 화제 이슈 TOP 5 추천 & 선택 번호 즉시 제작
 │   ├── publish-assist.mjs          # 1클릭 반자동 로컬 업로드 대시보드 (publish-today.html)
 │   ├── check-readiness.mjs         # 환경변수·계정·스케줄러·디스크 1초 진단 (npm run doctor)
