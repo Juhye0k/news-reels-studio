@@ -235,23 +235,25 @@ export function validateHarness(storyboard, options = {}) {
     detail: `출처 ${rawSources.length}개 -> 독립 언론 그룹 ${distinctGroups.length}개 (${distinctGroups.join(", ") || "없음"})`,
   });
 
-  // 8. Creator-style Reels/Shorts caption check (hook, checkboxes/bullets, disciplined emojis, single CTA, zero AI-cliche)
+  // 8. Detailed standalone-readable Reels/Shorts caption check (500~1000 chars, 3+ sections, disciplined emojis, zero AI-cliche)
   const cap = String(storyboard.caption || "").trim();
   const capCliches = CAPTION_AI_CLICHES.filter((p) => p.regex.test(cap)).map((p) => p.label);
   const hasLineBreaks = cap.includes("\n");
-  const hasStructuredList = /(?:^|\n)\s*(?:☑️|✔️|✅|[·•\-])/.test(cap);
+  const checkboxCount = (cap.match(/(?:^|\n)\s*(?:☑️|✔️|✅)/g) || []).length;
+  const hasStructuredList = checkboxCount >= 3 || /(?:^|\n)\s*[·•\-]/.test(cap);
   const emojiMatches = cap.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu) || [];
-  const emojiOk = emojiMatches.length >= 1 && emojiMatches.length <= 12;
-  const hasCta = /저장|공유|생각|보시나요|의견|챙기/.test(cap);
+  const emojiOk = emojiMatches.length >= 1 && emojiMatches.length <= 14;
+  const hasCta = /저장|공유|생각|보시나요|의견|챙기|댓글/.test(cap);
+  const capDepthOk = cap.length >= 420;
   const capOk =
-    cap.length >= 80 && hasLineBreaks && hasStructuredList && emojiOk && hasCta && capCliches.length === 0;
+    capDepthOk && hasLineBreaks && hasStructuredList && emojiOk && hasCta && capCliches.length === 0;
   checks.push({
     id: "human-caption",
-    name: "인기 크리에이터 릴스 본문 (훅·☑️체크박스·절제이모지·CTA)",
+    name: "읽는 1분 뉴스 상세 본문 (420자+ · ☑️4단 브리핑 · 절제이모지 · CTA)",
     status: capOk ? "PASS" : "WARN",
     detail: capOk
-      ? `크리에이터 양식 정상 (${cap.length}자, 이모지 ${emojiMatches.length}개, AI 상투어 0건)`
-      : `줄바꿈=${hasLineBreaks ? "OK" : "부족"}, 체크리스트=${hasStructuredList ? "OK" : "부족"}, 이모지=${emojiMatches.length}개, CTA=${hasCta ? "OK" : "누락"}, AI상투어=${capCliches.join(",") || "0건"}`,
+      ? `상세 브리핑 양식 정상 (${cap.length}자, 체크박스 ${checkboxCount}개, 이모지 ${emojiMatches.length}개, AI 상투어 0건)`
+      : `글자수=${cap.length}자(권장 550~900자), 체크박스=${checkboxCount}개, 줄바꿈=${hasLineBreaks ? "OK" : "부족"}, 이모지=${emojiMatches.length}개, CTA=${hasCta ? "OK" : "누락"}, AI상투어=${capCliches.join(",") || "0건"}`,
   });
 
   const passCount = checks.filter((c) => c.status === "PASS").length;
