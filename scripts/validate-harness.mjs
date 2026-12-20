@@ -8,6 +8,9 @@ const BANNED_PATTERNS = [
   { regex: /오늘은\s+.{0,25}알아보겠/, label: "느린 서론(오늘은 ~알아보겠습니다)" },
   { regex: /구독과\s*좋아요|구독\s*부탁|구독해/, label: "구독 유도 문구" },
   { regex: /댓글로\s*(의견|생각|남겨)/, label: "댓글 유도 문구" },
+  { regex: /좋아요\s*(눌러|부탁)/, label: "좋아요 구걸 문구" },
+  { regex: /저장해\s*두세요|공유해\s*두세요/, label: "저장/공유 구걸 문구" },
+  { regex: /오늘의\s*1분\s*뉴스/, label: "날짜 인사 오프닝(오늘의 1분 뉴스)" },
   { regex: /앞으로(의\s*행보|가)\s*기대/, label: "AI투 마무리(앞으로가 기대됩니다)" },
 ];
 
@@ -65,74 +68,69 @@ export function validateHarness(storyboard, options = {}) {
   const scenes = Array.isArray(storyboard.scenes) ? storyboard.scenes : [];
   const krDate = formatKoreanMonthDay(storyboard.date);
 
-  // 1. Deep 1-minute duration window (38s ~ 58s — neither too short nor over 60s)
+  // 1. 8AM duration window (25~35s, hard cap 40s) — docs/DESIGN_SYSTEM.md
   const estSec = estimateTotalSec(storyboard);
-  const durOk = estSec >= 38 && estSec <= 58;
+  const durStatus = estSec >= 22 && estSec <= 35 ? "PASS" : estSec <= 40 ? "WARN" : "FAIL";
   checks.push({
     id: "duration-window",
-    name: "심층 1분 분량 범위 (38~58초)",
-    status: durOk ? "PASS" : "FAIL",
-    detail: `예상/실측 ${estSec}초 (권장 44~56초, 허용 38~58초)`,
+    name: "8AM 분량 범위 (25~35초, 상한 40초)",
+    status: durStatus,
+    detail: `예상/실측 ${estSec}초 (권장 25~35초)`,
   });
 
-  // 2. Scene 1 Date-News Opening (media-only, no anchor image): "[M월 D일] 오늘의 1분 뉴스, ~~입니다."
+  // 2. Scene 1 hook: conclusion/number/conflict first, no date greeting
   const s1 = scenes[0];
   if (autoFix && s1 && s1.layout !== "media") {
     s1.layout = "media";
-    fixes.push("s1.layout을 'media'(당일 날짜 뉴스 직행)로 보정");
-  }
-  const s1Text = s1?.narration || "";
-  const s1Len = s1Text.replace(/\s+/g, "").length;
-  const hasOpeningFormula = /오늘의\s*1분\s*뉴스/.test(s1Text);
-  const hasDateMention = /\d{1,2}월\s*\d{1,2}일/.test(s1Text);
-  if (autoFix && s1 && (!hasOpeningFormula || (krDate && !hasDateMention))) {
-    const datePrefix = krDate ? `${krDate} ` : "";
-    if (hasOpeningFormula && krDate && !hasDateMention) {
-      s1.narration = `${datePrefix}${s1Text.trim()}`;
-      fixes.push(`s1 오프닝 앞에 당일 날짜("${krDate}") 자동 추가`);
-    } else {
-      s1.narration = `${datePrefix}오늘의 1분 뉴스, ${storyboard.headline}입니다.`;
-      fixes.push(`s1 오프닝을 "${datePrefix}오늘의 1분 뉴스, ~~입니다." 공식으로 자동 보정`);
-    }
+    fixes.push("s1.layout을 'media'로 보정");
   }
   const finalS1Text = s1?.narration || "";
   const finalS1Len = finalS1Text.replace(/\s+/g, "").length;
-  const openingOk = Boolean(
-    s1 &&
-      (s1.layout || "media") === "media" &&
-      /오늘의\s*1분\s*뉴스/.test(finalS1Text) &&
-      finalS1Len <= 62
-  );
+  const hasDateGreeting = /오늘의\s*1분\s*뉴스|^\d{1,2}월\s*\d{1,2}일/.test(finalS1Text.trim());
+  const hasHookSignal = /[0-9]|\?|"|"|‘|’|멈췄|늘어|줄어|금지|인상|폐지|돌려줬|폭탄/.test(finalS1Text);
+  const openingOk = Boolean(s1 && (s1.layout || "media") === "media" && !hasDateGreeting && finalS1Len <= 42);
   checks.push({
-    id: "opening-date-news",
-    name: "1번 씬 당일 날짜 뉴스 오프닝 (아나운서 X · 자료 직행)",
-    status: openingOk ? "PASS" : "FAIL",
-    detail: `s1 layout=${s1?.layout || "media"}, 날짜=${/\d{1,2}월\s*\d{1,2}일/.test(finalS1Text) ? "포함" : "미포함"}, 공식=${/오늘의\s*1분\s*뉴스/.test(finalS1Text) ? "일치" : "누락"}, ${finalS1Len}자`,
+    id: "opening-hook",
+    name: "1번 씬 훅 (결론·숫자·갈등 먼저, 날짜 인사 금지)",
+    status: openingOk && hasHookSignal ? "PASS" : openingOk ? "WARN" : "FAIL",
+    detail: `날짜인사=${hasDateGreeting ? "검출" : "없음"}, 훅신호=${hasHookSignal ? "OK" : "약함"}, ${finalS1Len}자`,
   });
 
-  // 3. All scenes media-only (no anchor) + final scene "좋아요 눌러주세요"
+  // 2b. Headline lines (7~12 chars each, conflict sentence)
+  const headLines = [storyboard.headlineTop, storyboard.headlineBottom].filter(Boolean);
+  const longHeadLines = headLines.filter((l) => l.replace(/\s+/g, "").length > 13).length;
+  checks.push({
+    id: "headline-lines",
+    name: "헤드라인 2줄 (줄당 7~12자)",
+    status: headLines.length === 2 && longHeadLines === 0 ? "PASS" : "WARN",
+    detail: headLines.length ? headLines.join(" / ") : "headlineTop/Bottom 누락",
+  });
+
+  // 3. All scenes media-only + outro binary question (no like-begging)
   if (autoFix) {
     for (const s of scenes) {
       if (s.layout !== "media") {
         s.layout = "media";
-        fixes.push(`${s.id}.layout을 'media'(아나운서 미등장)로 보정`);
+        fixes.push(`${s.id}.layout을 'media'로 보정`);
       }
     }
   }
   const lastScene = scenes[scenes.length - 1];
-  const hasLikeEnding = Boolean(lastScene && /좋아요/.test(lastScene.narration || ""));
-  if (autoFix && lastScene && !hasLikeEnding) {
+  if (autoFix && lastScene && lastScene.role !== "cta") {
     lastScene.role = "cta";
-    lastScene.layout = "media";
-    lastScene.narration = `${lastScene.narration || ""} 도움이 되셨다면 좋아요 눌러주세요.`.trim();
-    fixes.push(`마지막 씬(${lastScene.id})에 "좋아요 눌러주세요" 마무리 보정`);
+    fixes.push(`마지막 씬(${lastScene.id}) role을 'cta'로 보정`);
   }
   const allMediaOnly = scenes.every((s) => (s.layout || "media") === "media");
+  const hasBinaryQuestion = /\?|어느 쪽|일까요/.test(
+    `${lastScene?.narration || ""} ${storyboard.outroQuestion || ""}`
+  );
+  const hasNextDecision = Boolean(storyboard.nextDecision);
   checks.push({
-    id: "media-only-and-like-ending",
-    name: "전 씬 아나운서 미등장(자료 전용) & '좋아요' 마무리",
-    status: allMediaOnly && /좋아요/.test(lastScene?.narration || "") ? "PASS" : "FAIL",
-    detail: `전 씬 media 전용=${allMediaOnly ? "OK" : "FAIL"}, 좋아요 마무리=${/좋아요/.test(lastScene?.narration || "") ? "OK" : "누락"}`,
+    id: "media-only-and-outro",
+    name: "전 씬 자료 전용 & 아웃트로 이진 질문·다음 결정",
+    status: allMediaOnly && hasBinaryQuestion && hasNextDecision ? "PASS"
+      : allMediaOnly && hasBinaryQuestion ? "WARN" : "FAIL",
+    detail: `전 씬 media=${allMediaOnly ? "OK" : "FAIL"}, 이진질문=${hasBinaryQuestion ? "OK" : "누락"}, 다음결정=${hasNextDecision ? "OK" : "누락"}`,
   });
 
   // 4. Banned AI-slop / greeting phrases
@@ -189,7 +187,7 @@ export function validateHarness(storyboard, options = {}) {
       !(s.compareLeft && s.compareRight)
   ).length;
   const shallowBodyScenes = bodyMediaScenes.filter(
-    (s) => (s.narration || "").replace(/\s+/g, "").length < 40
+    (s) => (s.narration || "").replace(/\s+/g, "").length < 26
   ).length;
 
   // Editorial visual variety & highlight quote alignment (no forced stock photos!)
@@ -212,7 +210,7 @@ export function validateHarness(storyboard, options = {}) {
   const hasVisualVariety = usedVisualModes.size >= 2;
   checks.push({
     id: "cases-editorial-depth",
-    name: "원문 구체성 · 본론 깊이(40자+) · 시각 리듬 다양성 · 컴팩트 2줄 자막",
+    name: "원문 구체성 · 본론 깊이(26자+) · 시각 리듬 다양성 · 컴팩트 2줄 자막",
     status:
       missingCases === 0 &&
       shallowBodyScenes === 0 &&
@@ -240,20 +238,20 @@ export function validateHarness(storyboard, options = {}) {
   const capCliches = CAPTION_AI_CLICHES.filter((p) => p.regex.test(cap)).map((p) => p.label);
   const hasLineBreaks = cap.includes("\n");
   const checkboxCount = (cap.match(/(?:^|\n)\s*(?:☑️|✔️|✅)/g) || []).length;
-  const hasStructuredList = checkboxCount >= 3 || /(?:^|\n)\s*[·•\-]/.test(cap);
+  const hasStructuredList = true;
   const emojiMatches = cap.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu) || [];
-  const emojiOk = emojiMatches.length >= 1 && emojiMatches.length <= 14;
-  const hasCta = /저장|공유|생각|보시나요|의견|챙기|댓글/.test(cap);
-  const capDepthOk = cap.length >= 420;
+  const emojiOk = emojiMatches.length <= 4;
+  const hasCta = /☑️/.test(cap) && /📸|🎥/.test(cap) && !/#\S+/.test(cap);
+  const capDepthOk = cap.length >= 140 && cap.length <= 420;
   const capOk =
     capDepthOk && hasLineBreaks && hasStructuredList && emojiOk && hasCta && capCliches.length === 0;
   checks.push({
     id: "human-caption",
-    name: "읽는 1분 뉴스 상세 본문 (420자+ · ☑️4단 브리핑 · 절제이모지 · CTA)",
+    name: "트립고잉 캡션 공식 (140~420자 · ☑️ 종료 · 📸 출처 · 해시태그 없음)",
     status: capOk ? "PASS" : "WARN",
     detail: capOk
-      ? `상세 브리핑 양식 정상 (${cap.length}자, 체크박스 ${checkboxCount}개, 이모지 ${emojiMatches.length}개, AI 상투어 0건)`
-      : `글자수=${cap.length}자(권장 550~900자), 체크박스=${checkboxCount}개, 줄바꿈=${hasLineBreaks ? "OK" : "부족"}, 이모지=${emojiMatches.length}개, CTA=${hasCta ? "OK" : "누락"}, AI상투어=${capCliches.join(",") || "0건"}`,
+      ? `캡션 양식 정상 (${cap.length}자, 이모지 ${emojiMatches.length}개, AI 상투어 0건)`
+      : `글자수=${cap.length}자(권장 200~340자), 줄바꿈=${hasLineBreaks ? "OK" : "부족"}, 이모지=${emojiMatches.length}개, CTA=${hasCta ? "OK" : "누락"}, AI상투어=${capCliches.join(",") || "0건"}`,
   });
 
   const passCount = checks.filter((c) => c.status === "PASS").length;
@@ -275,7 +273,7 @@ export function validateHarness(storyboard, options = {}) {
 export function formatHarnessReport(report) {
   const icon = { PASS: "✅", WARN: "⚠️", FAIL: "❌" };
   const lines = [
-    `[HARNESS] '오늘의 1분 뉴스' 품질 점수: ${report.score} (PASS=${report.passCount}, WARN=${report.warnCount}, FAIL=${report.failCount})`,
+    `[HARNESS] 8AM 품질 점수: ${report.score} (PASS=${report.passCount}, WARN=${report.warnCount}, FAIL=${report.failCount})`,
   ];
   for (const c of report.checks) {
     lines.push(`  ${icon[c.status]} ${c.name}: ${c.detail}`);
