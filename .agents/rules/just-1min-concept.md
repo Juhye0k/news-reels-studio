@@ -1,29 +1,19 @@
 ---
 trigger: always_on
-description: >-
-  Enforces the "오늘의 1분 뉴스" viral 44-56s 6-scene editorial format with
-  authentic human-edited Korean broadcast aesthetics (matte black, GmarketSans +
-  Pretendard, full-bleed media, flat KBS-style article clipping) and scannable
-  human-readable Reels/Shorts summary captions.
+description: >
+  Enforces the 8AM design system v1 (editorial navy): 25-35s 5-scene reels,
+  hook-first opening, full-bleed evidence media, token-only colors.
+  Full spec: docs/DESIGN_SYSTEM.md
 ---
 
-# ‘오늘의 1분 뉴스’ 탈-AI 방송 에디토리얼 하네스 상시 규칙
+# 8AM 디자인 시스템 상시 규칙 (A. 에디토리얼 네이비)
 
-이 워크스페이스의 모든 AI/테크·정치 뉴스 숏폼은 실제 인기 한국 뉴스 쇼츠(KBS·MBC·성장효과·1분만) 기준의 **탈-AI 방송 디자인 + 사람 가독성 본문 요약 + 44~56초 6씬 포맷**을 기본으로 합니다.
-
-1. **심층 1분 분량 범위:** 전체 영상 길이는 반드시 **44~56초** (하네스 허용 **38~58초**)로 엄수합니다.
-2. **1번 씬 오프닝 (당일 날짜 뉴스 직행 · 아나운서 사진 없음):**
-   - 미니멀 날짜 라인 + 2줄 `GmarketSans` 헤드라인 + 풀블리드 원본 화면으로 바로 시작합니다.
-   - 반드시 **`"[M월 D일] 오늘의 1분 뉴스, [핵심 주제]입니다."`**로 시작합니다.
-3. **2~5번 씬 심층 본론 (각 씬 2~3문장 · 공백 제외 55~85자):**
-   - `s2` 배경 → `s3` 구체적 스펙·수치 → `s4` 브릿지 훅 + 실제 사례/비교 → `s5` 업계·생활 파장.
-   - 숫자·단위는 한글로 풀지 않고 **`720p`, `4초에서 30초`, `3배`**처럼 자연스럽게 표기합니다.
-4. **시각 리듬 원칙 (억지 스톡·네온 UI 금지):**
-   - 실제 제품 화면·공식 시연 영상(공식 X · 공식 블로그 · 기사 원문)은 `visualMode: "media"` 풀블리드로 최우선 노출합니다.
-   - 그림이 없거나 글·수치가 더 직관적인 씬은 **플랫 신문 지면 원문 형광펜(`article-highlight`) · 플랫 스펙 보드(`spec-board`) · 플랫 비교 카드(`compare-card`)**를 교차 배치합니다.
-5. **6번 씬 마무리 (`role: "cta"`):** 미니멀 매트 블랙 화면 + **`"도움이 되셨다면 좋아요 눌러주세요."`**.
-6. **인기 크리에이터 릴스·숏츠 본문 (`caption.txt`):**
-   - 첫 줄 훅(20~30자 + 시선 이모지 1개 `👀`/`⚖️`/`💸`) → 빈 줄 → 친근한 구어체 도입 → `☑️` 체크박스 2~3단(`-` 하위 1줄) → 단일 행동 유도 CTA(`📌 [저장]` / `💬 어떻게 보시나요?`) → `출처:` + 해시태그 4~5개.
-   - 이모지는 구조 마커로만 총 4~7개 절제 사용. 금지 AI투: `"전격 공개"`, `"1분 만에 확인하세요"`, `"혁신적인 변화"`, `"패러다임을 바꿀"`.
-7. **대사-자막 100% 일치 & 밀리초 싱크:** `align-subtitles.mjs` (`gemini-transcribe-1`)로 전 씬 1프레임 정밀 동기화.
-8. **자동 하네스 검증 통과 필수:** 렌더링 전 `scripts/validate-harness.mjs` 8개 항목 검사를 통과해야 합니다.
+1. **분량:** 25~35초, 5씬(훅→무슨 일→숫자/영향→찬반→아웃트로). 40초 초과 금지.
+2. **첫 씬:** 날짜 인사 금지. 결론·숫자·갈등 중 하나로 바로 시작합니다.
+3. **헤드라인:** 상단 고정 2줄, 줄당 7~12자, 충돌문(질문·인용·반격·금액 중 하나). 강조 단어 1개만 highlight 색상.
+4. **화면:** 증거 화면 풀블리드. 레터박스 검은 띠 금지, 가로 자료는 블러 채움.
+5. **자막:** 하단 UI 위, 최대 2줄, 읽는 어절에 signal 하이라이트. 출처는 작은 이름표로 분리.
+6. **아웃트로:** 이진 선택 질문 + 다음 결정 시점 + 팔로우 이유. "좋아요/저장해 두세요" 금지.
+7. **색상:** `src/design/tokens.ts` 토큰만 사용합니다 (ink/paper/signal/highlight). 테마별 팔레트 금지.
+8. **발행:** 대표 릴스 하루 1개 08:00, 캐러셀은 20:00. 같은 시간대 몰아 올리기 금지, 릴스와 소재 겹치면 캐러셀 스킵.
+9. **검증:** 렌더링 전 `scripts/validate-harness.mjs` 검사를 통과해야 합니다.
