@@ -1,389 +1,150 @@
 import React from "react";
 import {
-  AbsoluteFill,
-  Audio,
-  Img,
-  OffthreadVideo,
-  Sequence,
-  interpolate,
-  spring,
-  staticFile,
-  useCurrentFrame,
-  useVideoConfig,
+  AbsoluteFill, Audio, Img, OffthreadVideo, Sequence,
+  interpolate, spring, staticFile, useCurrentFrame, useVideoConfig,
 } from "remotion";
 import { AnchorLayer } from "../components/AnchorLayer";
 import { EditorialCard } from "../components/EditorialCard";
 import { SubtitleBox } from "../components/SubtitleBox";
+import { color, reel } from "../design/tokens";
 import {
-  FONT_FAMILY,
-  HEADLINE_FONT,
-  ReelScene,
-  ReelStoryboard,
-  getSceneDurationFrames,
+  FONT_FAMILY, HEADLINE_FONT, ReelScene, ReelStoryboard,
+  getSceneDurationFrames, getTotalDurationFrames,
 } from "../types";
 
-const POLITICS_LABELS: Record<string, string> = {
-  hook: "오늘의 1분 뉴스",
-  fact: "핵심 배경",
-  case: "구체적 경위",
-  pro: "찬성 · 추진 측",
-  con: "반대 · 우려 측",
-  outlook: "향후 파장",
-  cta: "오늘의 1분 뉴스",
+// 8AM 디자인 하네스 v2 (트립고잉 레퍼런스) — docs/DESIGN_HARNESS.md
+const ROLE_LABELS: Record<string, string> = {
+  hook: "오늘의 핵심", fact: "핵심 배경", case: "구체적 경위",
+  pro: "찬성 · 추진 측", con: "반대 · 우려 측",
+  outlook: "내 돈·일상 영향", cta: "내일 결정",
 };
 
-function formatMinimalDateLine(dateStr?: string): string {
+function formatDateLine(dateStr?: string): string {
   const m = String(dateStr || "").match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
-  if (!m) return "오늘의 1분 정치 뉴스";
-  return `${Number(m[2])}월 ${Number(m[3])}일 · 오늘의 1분 정치 뉴스`;
+  if (!m) return "";
+  const weekday = "일월화수목금토"[new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()];
+  return `${+m[2]}.${+m[3]} ${weekday}`;
 }
 
 function splitHeadline(sb: ReelStoryboard): [string, string] {
-  if (sb.headlineTop && sb.headlineBottom) {
-    return [sb.headlineTop, sb.headlineBottom];
-  }
-  const words = (sb.headline || "오늘의 1분 정치 뉴스").trim().split(/\s+/);
-  if (words.length <= 2) return [sb.headline, "핵심 1분 정리"];
+  if (sb.headlineTop && sb.headlineBottom) return [sb.headlineTop, sb.headlineBottom];
+  const words = (sb.headline || "오늘의 핵심 뉴스").trim().split(/\s+/);
+  if (words.length <= 2) return [sb.headline, "핵심만 정리"];
   const mid = Math.ceil(words.length / 2);
   return [words.slice(0, mid).join(" "), words.slice(mid).join(" ")];
 }
 
-const PoliticsSceneView: React.FC<{
-  scene: ReelScene;
-  sceneIndex: number;
-  sceneDurationFrames: number;
-  storyboard: ReelStoryboard;
-}> = ({ scene, sceneIndex, sceneDurationFrames, storyboard }) => {
+const chipStyle: React.CSSProperties = {
+  display: "inline-block", backgroundColor: color.signal, color: color.white,
+  fontSize: reel.chipSize, fontWeight: 800, padding: "6px 16px",
+  borderRadius: 0, letterSpacing: "-0.02em",
+};
+
+const LogoSignature: React.FC = () => (
+  <span style={{ fontSize: 36, fontWeight: 800, letterSpacing: "-0.03em", color: color.white }}>
+    <span style={{ backgroundColor: color.white, color: color.ink, borderRadius: 8, padding: "2px 10px", marginRight: 4 }}>8am</span>
+    newsletter
+  </span>
+);
+
+const FooterRow: React.FC<{ category: string }> = ({ category }) => (
+  <div style={{ display: "flex", alignItems: "center", gap: 18, padding: "0 180px",
+    fontSize: 26, fontWeight: 600, color: color.muted }}>
+    <span>Korea</span>
+    <span style={{ flex: 1, borderTop: "3px dotted rgba(255,255,255,0.55)" }} />
+    <span style={{ fontWeight: 900, border: "3px solid #FFFFFF", borderRadius: "50%",
+      width: 58, height: 58, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>8AM</span>
+    <span style={{ flex: 1, borderTop: "3px dotted rgba(255,255,255,0.55)" }} />
+    <span>{category}</span>
+  </div>
+);
+
+const SceneView: React.FC<{
+  scene: ReelScene; sceneIndex: number; sceneDurationFrames: number;
+  storyboard: ReelStoryboard; progressStart: number; progressEnd: number;
+}> = ({ scene, sceneIndex, sceneDurationFrames, storyboard, progressStart, progressEnd }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const isAnchor = scene.layout === "anchor";
+  const isCta = scene.role === "cta";
   const [headLine1, headLine2] = splitHeadline(storyboard);
-  const dateLine = formatMinimalDateLine(storyboard.date);
-  const roleLabel = POLITICS_LABELS[scene.role] || "핵심 쟁점";
-
-  const isFirstScene = sceneIndex === 0;
-  // Never start frame 0 with black fade-in (YouTube/Instagram auto-thumbnail grabs frame 0!)
-  const fade = isFirstScene
-    ? 1
+  const roleLabel = ROLE_LABELS[scene.role] || "핵심 쟁점";
+  const hasMedia = Boolean(scene.imagePath || scene.videoPath);
+  const fade = sceneIndex === 0 ? 1
     : interpolate(frame, [0, 6], [0, 1], { extrapolateRight: "clamp" });
-  // Center-safe thumbnail cover overlay visible on frame 0~10 (0.0~0.33s), dissolves smoothly into playback
-  const coverOpacity = isFirstScene
-    ? interpolate(frame, [0, 10, 15], [1, 1, 0], { extrapolateRight: "clamp" })
-    : 0;
-  const topHeadlineOpacity = isFirstScene
-    ? interpolate(frame, [10, 15], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
-    : 1;
-  const kenBurns = interpolate(frame, [0, Math.max(1, sceneDurationFrames)], [1.0, 1.06], {
-    extrapolateRight: "clamp",
-  });
+  const kenBurns = interpolate(frame, [0, Math.max(1, sceneDurationFrames)], [1, 1.08],
+    { extrapolateRight: "clamp" });
+  const progress = interpolate(frame, [0, Math.max(1, sceneDurationFrames)],
+    [progressStart, progressEnd], { extrapolateRight: "clamp" });
   const ctaPop = spring({ frame, fps, config: { damping: 16, stiffness: 200 } });
-
   const anchorImage = storyboard.anchorImagePath || "anchor/anchor-chic-lavender.jpg";
   const anchorVideo = scene.anchorVideoPath || (isAnchor ? storyboard.anchorVideoPath : undefined);
 
   return (
-    <AbsoluteFill
-      style={{
-        fontFamily: FONT_FAMILY,
-        backgroundColor: "#0A0A0A",
-        overflow: "hidden",
-      }}
-    >
+    <AbsoluteFill style={{ fontFamily: FONT_FAMILY, backgroundColor: color.ink, overflow: "hidden" }}>
       {scene.audioPath ? <Audio src={staticFile(scene.audioPath)} /> : null}
 
       {isAnchor ? (
         <AnchorLayer imagePath={anchorImage} videoPath={anchorVideo} objectPosition="50% 16%" />
+      ) : !isCta && scene.videoPath ? (
+        <OffthreadVideo src={staticFile(scene.videoPath)} muted style={{
+          position: "absolute", inset: 0, width: "100%", height: "100%",
+          objectFit: "cover", opacity: fade }} />
+      ) : !isCta && scene.imagePath ? (
+        <Img src={staticFile(scene.imagePath)} style={{
+          position: "absolute", inset: 0, width: "100%", height: "100%",
+          objectFit: "cover", objectPosition: "50% 22%",
+          transform: `scale(${kenBurns})`, opacity: fade }} />
       ) : null}
 
-      {/* TOP BAND: Minimal Broadcast Date Line + Bold 2-Line Headline (inside IG 3:4 safe zone y>=240) */}
-      <div
-        style={{
-          position: "absolute",
-          top: 255,
-          left: 44,
-          right: 44,
-          zIndex: 6,
-          opacity: topHeadlineOpacity,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: 14,
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-            fontSize: 25,
-            fontWeight: 700,
-            color: "#A1A1AA",
-            letterSpacing: "-0.02em",
-          }}
-        >
-          <span
-            style={{
-              width: 9,
-              height: 9,
-              borderRadius: "50%",
-              backgroundColor: "#EF4444",
-              display: "inline-block",
-            }}
-          />
-          <span>{dateLine}</span>
-        </div>
-
-        <div style={{ textAlign: "center" }}>
-          <div
-            style={{
-              fontFamily: HEADLINE_FONT,
-              fontSize: 66,
-              fontWeight: 700,
-              lineHeight: 1.24,
-              letterSpacing: "-0.04em",
-              color: "#FFFFFF",
-              wordBreak: "keep-all",
-            }}
-          >
-            {headLine1}
+      {!isCta ? (
+        <div style={{ position: "absolute", bottom: 620, left: reel.marginX,
+          right: reel.safeRight, zIndex: 6 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 22 }}>
+            <LogoSignature />
+            {sceneIndex === 0 ? <span style={chipStyle}>속보</span> : null}
           </div>
-          <div
-            style={{
-              fontFamily: HEADLINE_FONT,
-              fontSize: 68,
-              fontWeight: 700,
-              lineHeight: 1.24,
-              letterSpacing: "-0.04em",
-              color: "#FACC15",
-              wordBreak: "keep-all",
-            }}
-          >
-            {headLine2}
+          <div style={{ fontFamily: HEADLINE_FONT, fontSize: reel.headlineSize,
+            fontWeight: 700, lineHeight: reel.headlineLineHeight, letterSpacing: "-0.04em",
+            color: color.white, wordBreak: "keep-all" }}>
+            {headLine1}<br />{headLine2}
+          </div>
+          <div style={{ marginTop: 30, marginLeft: -reel.marginX, marginRight: -(reel.safeRight - reel.marginX) }}>
+            <FooterRow category={roleLabel} />
           </div>
         </div>
-      </div>
-
-      {/* MIDDLE BAND: 16:9-friendly Press Photo / Editorial Card (1080x640 -> left/right people NEVER cropped!) */}
-      {!isAnchor && scene.role !== "cta" ? (
-        <div
-          style={{
-            position: "absolute",
-            top: 540,
-            left: 0,
-            right: 0,
-            height: 640,
-            zIndex: 4,
-            opacity: fade,
-            overflow: "hidden",
-            backgroundColor: "#141416",
-          }}
-        >
-          {scene.videoPath ? (
-            <>
-              <OffthreadVideo
-                src={staticFile(scene.videoPath)}
-                muted
-                style={{ width: "100%", height: "100%", objectFit: "cover" }}
-              />
-              {scene.mediaCredit ? (
-                <span
-                  style={{
-                    position: "absolute",
-                    top: 18,
-                    right: 22,
-                    background: "rgba(0, 0, 0, 0.56)",
-                    color: "rgba(255, 255, 255, 0.88)",
-                    fontSize: 19,
-                    fontWeight: 500,
-                    padding: "5px 12px",
-                    borderRadius: 4,
-                  }}
-                >
-                  {scene.mediaCredit}
-                </span>
-              ) : null}
-            </>
-          ) : scene.imagePath ? (
-            <>
-              <Img
-                src={staticFile(scene.imagePath)}
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover",
-                  objectPosition: "50% 25%",
-                  transform: `scale(${kenBurns})`,
-                }}
-              />
-              {scene.mediaCredit ? (
-                <span
-                  style={{
-                    position: "absolute",
-                    top: 18,
-                    right: 22,
-                    background: "rgba(0, 0, 0, 0.56)",
-                    color: "rgba(255, 255, 255, 0.88)",
-                    fontSize: 19,
-                    fontWeight: 500,
-                    padding: "5px 12px",
-                    borderRadius: 4,
-                  }}
-                >
-                  {scene.mediaCredit}
-                </span>
-              ) : null}
-            </>
-          ) : (
-            <EditorialCard
-              scene={scene}
-              storyboard={storyboard}
-              sceneDurationFrames={sceneDurationFrames}
-              variant="politics"
-              tagBg="#18181B"
-              tagLabel={roleLabel}
-            />
-          )}
-
-          {/* FRAME 0 THUMBNAIL COVER OVERLAY (100% inside 1:1 & 3:4 grid safe zones, dissolves after 0.35s) */}
-          {coverOpacity > 0.01 ? (
-            <div
-              style={{
-                position: "absolute",
-                inset: 0,
-                zIndex: 10,
-                opacity: coverOpacity,
-                background:
-                  scene.imagePath || scene.videoPath
-                    ? "linear-gradient(180deg, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.52) 45%, rgba(0,0,0,0.88) 100%)"
-                    : "linear-gradient(180deg, #12151C 0%, #0A0B0F 100%)",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: scene.imagePath || scene.videoPath ? "flex-end" : "center",
-                alignItems: "center",
-                padding: "48px 52px 58px",
-                textAlign: "center",
-                gap: 20,
-              }}
-            >
-              <div
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 10,
-                  backgroundColor: "#DC2626",
-                  color: "#FFFFFF",
-                  fontSize: 26,
-                  fontWeight: 800,
-                  padding: "8px 20px",
-                  borderRadius: 6,
-                  letterSpacing: "-0.02em",
-                }}
-              >
-                <span>{dateLine}</span>
-              </div>
-              <div style={{ textAlign: "center" }}>
-                <div
-                  style={{
-                    fontFamily: HEADLINE_FONT,
-                    fontSize: 70,
-                    fontWeight: 700,
-                    lineHeight: 1.24,
-                    letterSpacing: "-0.04em",
-                    color: "#FFFFFF",
-                    textShadow: "0 4px 18px rgba(0,0,0,0.92)",
-                    wordBreak: "keep-all",
-                  }}
-                >
-                  {headLine1}
-                </div>
-                <div
-                  style={{
-                    fontFamily: HEADLINE_FONT,
-                    fontSize: 72,
-                    fontWeight: 700,
-                    lineHeight: 1.24,
-                    letterSpacing: "-0.04em",
-                    color: "#FACC15",
-                    textShadow: "0 4px 18px rgba(0,0,0,0.92)",
-                    wordBreak: "keep-all",
-                  }}
-                >
-                  {headLine2}
-                </div>
-              </div>
-            </div>
-          ) : null}
+      ) : (
+        <div style={{ position: "absolute", bottom: 620, left: reel.marginX, right: reel.marginX,
+          zIndex: 6, opacity: fade, transform: `scale(${0.97 + ctaPop * 0.03})` }}>
+          <div style={{ marginBottom: 22 }}><LogoSignature /></div>
+          <div style={{ fontFamily: HEADLINE_FONT, fontSize: 84, fontWeight: 700,
+            lineHeight: 1.2, letterSpacing: "-0.04em", color: color.white, wordBreak: "keep-all" }}>
+            {storyboard.outroQuestion || scene.visualTitle || "여러분은 어느 쪽인가요?"}
+          </div>
+          <div style={{ marginTop: 40, backgroundColor: color.white, color: color.ink,
+            padding: "32px 36px", fontSize: 40, fontWeight: 800,
+            lineHeight: 1.45, letterSpacing: "-0.025em", wordBreak: "keep-all" }}>
+            {storyboard.nextDecision || "내일 아침 8시, 다음 결정 결과부터 알려줄게요."}
+            <div style={{ marginTop: 12 }}>놓치기 싫다면 팔로우 ☑️</div>
+          </div>
         </div>
+      )}
+
+      {scene.mediaCredit && !isCta ? (
+        <span style={{ position: "absolute", top: 64, right: 28, zIndex: 6,
+          background: "transparent", color: "rgba(255,255,255,0.9)",
+          fontSize: 20, fontWeight: 500, padding: "5px 12px", borderRadius: 6 }}>
+          {scene.mediaCredit}
+        </span>
       ) : null}
 
-      {/* MODE 3: Minimal Matte-Black Like Closing Screen */}
-      {!isAnchor && scene.role === "cta" ? (
-        <div
-          style={{
-            position: "absolute",
-            top: 505,
-            left: 0,
-            right: 0,
-            height: 740,
-            zIndex: 5,
-            opacity: fade,
-            transform: `scale(${0.96 + ctaPop * 0.04})`,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 28,
-            textAlign: "center",
-          }}
-        >
-          <div style={{ fontSize: 78, color: "#EF4444", lineHeight: 1 }}>♥</div>
-          <div
-            style={{
-              fontFamily: HEADLINE_FONT,
-              fontSize: 54,
-              fontWeight: 700,
-              color: "#FFFFFF",
-              lineHeight: 1.32,
-              letterSpacing: "-0.035em",
-            }}
-          >
-            도움이 되셨다면
-            <br />
-            <span style={{ color: "#FACC15" }}>좋아요</span> 눌러주세요
-          </div>
-        </div>
-      ) : null}
-
-      {/* LOWER BAND: Crisp Pretendard Broadcast Subtitles + Cross-Verified Source Line */}
-      <div
-        style={{
-          position: "absolute",
-          bottom: 295,
-          left: 24,
-          right: 24,
-          zIndex: 7,
-          opacity: 1 - coverOpacity,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: 20,
-        }}
-      >
-        <SubtitleBox
-          chunks={scene.subtitles}
-          sceneDurationFrames={sceneDurationFrames}
-          accentColor="#FACC15"
-          variant="politics"
-        />
-        <div
-          style={{
-            fontSize: 22,
-            fontWeight: 500,
-            color: "rgba(255, 255, 255, 0.56)",
-            letterSpacing: "-0.02em",
-          }}
-        >
-          오늘의 1분 뉴스 · 교차검증 {storyboard.sources.join(" · ")}
+      <div style={{ position: "absolute", bottom: reel.safeBottom - 40, left: 0,
+        right: reel.safeRight - 40, zIndex: 7, display: "flex",
+        flexDirection: "column", alignItems: "flex-start", gap: 22 }}>
+        <SubtitleBox chunks={scene.subtitles} sceneDurationFrames={sceneDurationFrames}
+          accentColor={color.white} variant="politics" />
+        <div style={{ marginLeft: reel.marginX, fontSize: 24, fontWeight: 600, color: color.muted }}>
+          📸 {storyboard.sources.join(" · ")}
         </div>
       </div>
     </AbsoluteFill>
@@ -391,22 +152,19 @@ const PoliticsSceneView: React.FC<{
 };
 
 export const PoliticsReel: React.FC<ReelStoryboard> = (storyboard) => {
+  const totalFrames = Math.max(1, getTotalDurationFrames(storyboard));
   let startFrame = 0;
-
   return (
-    <AbsoluteFill style={{ backgroundColor: "#0A0A0A" }}>
+    <AbsoluteFill style={{ backgroundColor: color.ink }}>
       {storyboard.scenes.map((scene, index) => {
         const duration = getSceneDurationFrames(scene);
         const from = startFrame;
         startFrame += duration;
         return (
           <Sequence key={scene.id} from={from} durationInFrames={duration}>
-            <PoliticsSceneView
-              scene={scene}
-              sceneIndex={index}
-              sceneDurationFrames={duration}
-              storyboard={storyboard}
-            />
+            <SceneView scene={scene} sceneIndex={index} sceneDurationFrames={duration}
+              storyboard={storyboard} progressStart={from / totalFrames}
+              progressEnd={(from + duration) / totalFrames} />
           </Sequence>
         );
       })}
