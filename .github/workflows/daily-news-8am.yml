@@ -1,8 +1,8 @@
-name: Daily Politics 2-Reels + 1-Carousel Cloud Auto-Publish (08:00 AM KST)
+name: Daily Politics 1-Reel (08:00) + 1-Carousel (20:00) Cloud Auto-Publish
 
 on:
   schedule:
-    # UTC 21:17 == 매일 아침 06:17 KST (선제작 후 08:00·08:02 릴스/쇼츠 + 08:05 인스타 5장 카드뉴스 정각 예약 공개)
+    # UTC 21:17 == 매일 아침 06:17 KST (선제작 후 08:00 릴스/쇼츠 1편 + 20:00 인스타 데일리 카드뉴스 1편 정각 예약 공개)
     - cron: "17 21 * * *"
   workflow_dispatch:
     inputs:
@@ -11,9 +11,9 @@ on:
         required: false
         default: "politics"
       count:
-        description: "생성할 영상 편수 (기본값: 2)"
+        description: "생성할 영상 편수 (기본값: 1)"
         required: false
-        default: "2"
+        default: "1"
       upload:
         description: "실제 유튜브+인스타 업로드 여부 (true/false)"
         required: false
@@ -50,7 +50,7 @@ jobs:
       - name: Ensure Remotion Headless Browser
         run: npx remotion browser ensure
 
-      - name: Produce 2 Reels + 1 Carousel & Schedule for 08:00 / 08:02 / 08:05 KST
+      - name: Produce 1 Reel (08:00) + 1 Carousel (20:00 KST)
         env:
           LLM_PROVIDER: ${{ secrets.LLM_PROVIDER || 'gemini' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -62,10 +62,10 @@ jobs:
           TYPECAST_POLITICS_VOICE_ID: ${{ secrets.TYPECAST_POLITICS_VOICE_ID || 'tc_69f2e455ea79fd197aa0476f' }}
           UNIFIED_CHANNEL_MODE: "true"
           DAILY_THEMES: ${{ inputs.theme || 'politics' }}
-          DAILY_VIDEO_COUNT: ${{ inputs.count || '2' }}
+          DAILY_VIDEO_COUNT: ${{ inputs.count || '1' }}
           DAILY_CAROUSEL_COUNT: "1"
-          DAILY_SCHEDULE_SLOTS: "08:00,08:02"
-          CAROUSEL_SCHEDULE_TIME: "08:05"
+          DAILY_SCHEDULE_SLOTS: "08:00"
+          CAROUSEL_SCHEDULE_TIME: "20:00"
           COPYRIGHT_SAFE_MODE: "true"
           YT_POLITICS_PRIVACY: ${{ secrets.YT_POLITICS_PRIVACY || 'public' }}
           YOUTUBE_PRIVACY_STATUS: ${{ secrets.YOUTUBE_PRIVACY_STATUS || 'public' }}
