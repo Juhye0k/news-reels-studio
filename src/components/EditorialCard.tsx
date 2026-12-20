@@ -42,7 +42,7 @@ function renderHighlighterText(
       <span>{before}</span>
       <span
         style={{
-          color: "#111111",
+          color: "#0A0A0A",
           fontWeight: 800,
           padding: "2px 4px",
           backgroundImage: `linear-gradient(90deg, ${hlColor} 0%, ${hlColor} ${pct}%, transparent ${pct}%)`,
@@ -89,7 +89,7 @@ const ArticleHighlightCard: React.FC<EditorialCardProps> = ({
       style={{
         width: "100%",
         height: "100%",
-        backgroundColor: "#141416",
+        backgroundColor: "#0A0A0A",
         fontFamily: FONT_FAMILY,
         display: "flex",
         alignItems: "center",
@@ -102,7 +102,7 @@ const ArticleHighlightCard: React.FC<EditorialCardProps> = ({
       <div
         style={{
           width: "100%",
-          backgroundColor: "#FAF9F5",
+          backgroundColor: "#FFFFFF",
           borderRadius: 6,
           padding: "42px 44px 44px",
           boxShadow: "0 18px 44px rgba(0, 0, 0, 0.45)",
@@ -120,19 +120,19 @@ const ArticleHighlightCard: React.FC<EditorialCardProps> = ({
             justifyContent: "space-between",
             alignItems: "baseline",
             paddingBottom: 16,
-            borderBottom: "2px solid #18181B",
+            borderBottom: "2px solid #0A0A0A",
           }}
         >
           <div style={{ display: "flex", alignItems: "baseline", gap: 14 }}>
-            <span style={{ fontSize: 26, fontWeight: 900, color: "#111111", letterSpacing: "-0.03em" }}>
+            <span style={{ fontSize: 26, fontWeight: 900, color: "#0A0A0A", letterSpacing: "-0.03em" }}>
               {sourceName}
             </span>
-            <span style={{ fontSize: 20, fontWeight: 500, color: "#71717A" }}>
+            <span style={{ fontSize: 20, fontWeight: 500, color: "#888888" }}>
               {storyboard.date}
             </span>
           </div>
           {domain ? (
-            <span style={{ fontSize: 19, fontWeight: 500, color: "#71717A" }}>
+            <span style={{ fontSize: 19, fontWeight: 500, color: "#888888" }}>
               {domain}
             </span>
           ) : null}
@@ -143,7 +143,7 @@ const ArticleHighlightCard: React.FC<EditorialCardProps> = ({
           style={{
             fontSize: 36,
             fontWeight: 800,
-            color: "#111111",
+            color: "#0A0A0A",
             lineHeight: 1.3,
             letterSpacing: "-0.03em",
             wordBreak: "keep-all",
@@ -157,13 +157,13 @@ const ArticleHighlightCard: React.FC<EditorialCardProps> = ({
           style={{
             fontSize: 32,
             fontWeight: 500,
-            color: "#27272A",
+            color: "#1A1A1A",
             lineHeight: 1.64,
             letterSpacing: "-0.02em",
             wordBreak: "keep-all",
           }}
         >
-          {renderHighlighterText(excerpt, highlightQuote, sweep, "#FFF066")}
+          {renderHighlighterText(excerpt, highlightQuote, sweep, "#FFFFFF")}
         </div>
       </div>
     </div>
@@ -182,7 +182,7 @@ const SpecBoardCard: React.FC<EditorialCardProps> = ({
   const { fps } = useVideoConfig();
 
   const accent =
-    variant === "daily-life" ? "#FF9F1C" : variant === "politics" ? "#FACC15" : "#FFE033";
+    variant === "daily-life" ? "#E60012" : variant === "politics" ? "#FFFFFF" : "#FFFFFF";
   const bullets =
     scene.visualBullets && scene.visualBullets.length > 0
       ? scene.visualBullets.slice(0, 3)
@@ -197,7 +197,7 @@ const SpecBoardCard: React.FC<EditorialCardProps> = ({
       style={{
         width: "100%",
         height: "100%",
-        backgroundColor: "#141416",
+        backgroundColor: "#0A0A0A",
         fontFamily: FONT_FAMILY,
         padding: "48px 56px",
         display: "flex",
@@ -220,7 +220,7 @@ const SpecBoardCard: React.FC<EditorialCardProps> = ({
             style={{
               fontSize: 22,
               fontWeight: 700,
-              color: "#A1A1AA",
+              color: "#CCCCCC",
               letterSpacing: "-0.02em",
             }}
           >
@@ -255,7 +255,7 @@ const SpecBoardCard: React.FC<EditorialCardProps> = ({
               {scene.statValue}
             </div>
             {scene.statLabel ? (
-              <div style={{ fontSize: 19, fontWeight: 500, color: "#A1A1AA", marginTop: 6 }}>
+              <div style={{ fontSize: 19, fontWeight: 500, color: "#CCCCCC", marginTop: 6 }}>
                 {scene.statLabel}
               </div>
             ) : null}
@@ -306,7 +306,7 @@ const SpecBoardCard: React.FC<EditorialCardProps> = ({
                 style={{
                   fontSize: 32,
                   fontWeight: 700,
-                  color: "#F4F4F5",
+                  color: "#FFFFFF",
                   lineHeight: 1.38,
                   letterSpacing: "-0.025em",
                   wordBreak: "keep-all",
@@ -347,14 +347,14 @@ const CompareBoardCard: React.FC<EditorialCardProps> = ({
   };
 
   const accent =
-    variant === "daily-life" ? "#FF9F1C" : variant === "politics" ? "#F59E0B" : "#FFE033";
+    variant === "daily-life" ? "#E60012" : variant === "politics" ? "#E60012" : "#FFFFFF";
 
   return (
     <div
       style={{
         width: "100%",
         height: "100%",
-        backgroundColor: "#141416",
+        backgroundColor: "#0A0A0A",
         fontFamily: FONT_FAMILY,
         padding: "48px 56px",
         display: "flex",
@@ -363,7 +363,7 @@ const CompareBoardCard: React.FC<EditorialCardProps> = ({
       }}
     >
       <div style={{ paddingBottom: 22, borderBottom: "1px solid rgba(255, 255, 255, 0.16)" }}>
-        <div style={{ fontSize: 22, fontWeight: 700, color: "#A1A1AA", marginBottom: 10 }}>
+        <div style={{ fontSize: 22, fontWeight: 700, color: "#CCCCCC", marginBottom: 10 }}>
           {scene.kicker || tagLabel}
         </div>
         <div
@@ -388,19 +388,19 @@ const CompareBoardCard: React.FC<EditorialCardProps> = ({
             transform: `translateY(${(1 - leftEnter) * 14}px)`,
             opacity: interpolate(frame, [2, 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
             padding: "26px 28px",
-            backgroundColor: "#1D1D20",
-            borderLeft: "5px solid #71717A",
+            backgroundColor: "#1A1A1A",
+            borderLeft: "5px solid #888888",
             borderRadius: 4,
           }}
         >
-          <div style={{ fontSize: 22, fontWeight: 700, color: "#A1A1AA", marginBottom: 10 }}>
+          <div style={{ fontSize: 22, fontWeight: 700, color: "#CCCCCC", marginBottom: 10 }}>
             {left.label}
           </div>
           <div
             style={{
               fontSize: 32,
               fontWeight: 700,
-              color: "#E4E4E7",
+              color: "#F2F2F2",
               lineHeight: 1.4,
               letterSpacing: "-0.025em",
               wordBreak: "keep-all",
@@ -433,7 +433,7 @@ const CompareBoardCard: React.FC<EditorialCardProps> = ({
             transform: `translateY(${(1 - rightEnter) * 14}px)`,
             opacity: interpolate(frame, [16, 26], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
             padding: "26px 28px",
-            backgroundColor: "#211F16",
+            backgroundColor: "#1A1A1A",
             borderLeft: `5px solid ${accent}`,
             borderRadius: 4,
           }}

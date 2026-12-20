@@ -84,6 +84,8 @@ export type ReelStoryboard = {
   }>;
   caption?: string;
   hashtags?: string[];
+  outroQuestion?: string;
+  nextDecision?: string;
   reviewNotes?: string[];
   totalDurationSec?: number;
   scenes: ReelScene[];

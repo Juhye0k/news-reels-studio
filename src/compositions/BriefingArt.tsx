@@ -51,12 +51,12 @@ export function BriefingArt({photo, art, cover = false}: {
   art?: string;
   cover?: boolean;
 }) {
-  const background = art === "justice" ? "#2754ab" : art === "appointment" ? "#c73924" : ink;
+  const background = art === "justice" ? "#1A1A1A" : art === "appointment" ? "#262626" : ink;
   return <div style={{position:"absolute", inset:0, overflow:"hidden", background}}>
     {photo ? <>
-      <Img src={staticFile(photo)} style={{width:"100%", height:cover ? "136%" : "100%", objectFit:"cover", objectPosition:cover ? "center" : "center top", filter:"saturate(.55) contrast(1.15)"}}/>
+      <Img src={staticFile(photo)} style={{width:"100%", height:"100%", objectFit:"cover", objectPosition:"50% 30%", filter:"saturate(1.05) contrast(1.05)"}}/>
       <div style={{position:"absolute", inset:0, background:cover
-        ? "linear-gradient(#081833dd, #0b224455 40%, #09183188 66%, #091831 100%)"
+        ? "linear-gradient(#081833dd, #0b224455 40%, #1A1A1A88 66%, #1A1A1A 100%)"
         : "linear-gradient(105deg,#071834ed, #16396330 62%), linear-gradient(transparent 60%,#071834aa)"}}/>
     </> : cover ? null : <svg width="100%" height="100%" viewBox="0 0 1080 550" preserveAspectRatio="xMidYMid slice">
       {art === "justice" ? <Justice/> : art === "appointment" ? <Appointment/> : <Globe/>}

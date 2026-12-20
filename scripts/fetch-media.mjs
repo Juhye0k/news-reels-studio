@@ -4,7 +4,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { loadDotEnv } from "./curate-and-script.mjs";
-import { isCopyrightSafeMode, isSafeMediaUrl, searchCopyrightSafePhotos } from "./copyright-safe-media.mjs";
+import { classifyMediaTier, isCopyrightSafeMode, searchCopyrightSafePhotos } from "./copyright-safe-media.mjs";
 
 const MANUAL_EXTS = [".mp4", ".webm", ".mov", ".jpg", ".jpeg", ".png", ".webp"];
 
@@ -357,7 +357,8 @@ export async function populateStoryboardMedia(storyboardPath, options = {}) {
       const item = sourcePool[idx];
       usedSourceIndexes.add(idx);
       if (!item?.url) continue;
-      if (isCopyrightSafeMode() && (item.kind || "image") === "image" && !isSafeMediaUrl(item.url)) {
+      if (isCopyrightSafeMode() && (item.kind || "image") === "image" &&
+          classifyMediaTier(item.url, `${item.alt || ""} ${item.credit || ""}`) === "blocked") {
         continue;
       }
       try {
@@ -414,6 +415,7 @@ export async function populateStoryboardMedia(storyboardPath, options = {}) {
     }
 
     const query = (scene.mediaQuery || storyboard.headline || "technology news").trim();
+    const isHookScene = i === 0;
     let fetched = null;
 
     // Tier 1 & 2: Authentic Official X Demo / Official Blog / News Article Media FIRST!
@@ -436,9 +438,13 @@ export async function populateStoryboardMedia(storyboardPath, options = {}) {
     }
 
     // Tier 3.5: Copyright-Safe Open-License Landscape Photo (Wikimedia Commons CC0/CC-BY · Openverse CC)
+    // Hook scene (s1) must carry a real photo: widen queries with headline entities.
     if (!fetched && isCopyrightSafeMode()) {
       try {
-        const safeHits = await searchCopyrightSafePhotos([query], 3);
+        const queries = isHookScene
+          ? [query, storyboard.headline, `${query} South Korea`, "Seoul South Korea"]
+          : [query];
+        const safeHits = await searchCopyrightSafePhotos(queries, 3);
         for (const hit of safeHits) {
           try {
             const dl = await downloadMediaBuffer(hit.url, "image");

@@ -56,9 +56,9 @@ async function main() {
     ? requestedCount
     : preferredTopic
       ? 1
-      : Math.max(1, Number(process.env.DAILY_VIDEO_COUNT || (themes.length === 1 ? 2 : 1)));
+      : Math.max(1, Number(process.env.DAILY_VIDEO_COUNT || 1));
 
-  const scheduleSlots = (process.env.DAILY_SCHEDULE_SLOTS || "08:00,08:02")
+  const scheduleSlots = (process.env.DAILY_SCHEDULE_SLOTS || "08:00")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
@@ -127,13 +127,6 @@ async function main() {
         curated.storyboard.slug
       );
 
-      recordPublishedHistory({
-        theme,
-        date: dateStr,
-        slug: curated.storyboard.slug,
-        headline: curated.storyboard.headline,
-      });
-
       const uploads = {};
       if (shouldUpload && !skipRender && !still) {
         if (hasZernioConfigForTheme(theme)) {
@@ -167,11 +160,22 @@ async function main() {
         }
       }
 
+      const uploadFailed = shouldUpload && !skipRender && !still &&
+        Object.values(uploads).some((u) => u && u.error);
+      if (!uploadFailed) {
+        recordPublishedHistory({
+          theme,
+          date: dateStr,
+          slug: curated.storyboard.slug,
+          headline: curated.storyboard.headline,
+        });
+      }
       results.push({
         theme,
         slotIndex,
         scheduleTime,
-        status: "ok",
+        status: uploadFailed ? "failed" : "ok",
+        error: uploadFailed ? "upload failed (see warnings above)" : undefined,
         headline: curated.storyboard.headline,
         storyboardPath: curated.storyboardPath,
         outputDir,
@@ -188,7 +192,7 @@ async function main() {
 
   if (shouldRunCarousel) {
     try {
-      console.log(`\n>>> [CAROUSEL 1/1] Generating Daily Briefing multi-news 4:5 Instagram carousel (slot 08:05 KST)...`);
+      console.log(`\n>>> [CAROUSEL 1/1] Generating Daily Briefing multi-news 4:5 Instagram carousel (slot 20:00 KST)...`);
       const car = await generatePoliticsCarousel({
         dateStr,
         skipFetch: true,
@@ -198,7 +202,7 @@ async function main() {
         try {
           car.upload = await uploadCarouselViaZernio(car.outDir, {
             publishAt8Am,
-            scheduleTime: publishAt8Am ? (process.env.CAROUSEL_SCHEDULE_TIME || "08:05") : null,
+            scheduleTime: publishAt8Am ? (process.env.CAROUSEL_SCHEDULE_TIME || "20:00") : null,
           });
         } catch (upErr) {
           console.error(`  [WARN] Carousel upload failed: ${upErr.message}`);

@@ -1,6 +1,7 @@
 import React from "react";
 import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { FONT_FAMILY, SubtitleChunk } from "../types";
+import { color, reel } from "../design/tokens";
 
 interface SubtitleBoxProps {
   chunks: SubtitleChunk[];
@@ -55,8 +56,11 @@ function renderHighlightedLine(
           {idx < parts.length - 1 && (
             <span
               style={{
-                color: highlightColor,
+                backgroundColor: color.white,
+                color: color.ink,
                 fontWeight: 800,
+                padding: "0 10px",
+                borderRadius: 0,
               }}
             >
               {highlight}
@@ -123,9 +127,7 @@ export const SubtitleBox: React.FC<SubtitleBoxProps> = ({
   const opacity = interpolate(localFrame, [0, 4], [0.85, 1], { extrapolateRight: "clamp" });
   const translateY = interpolate(localFrame, [0, 4], [2, 0], { extrapolateRight: "clamp" });
 
-  const highlightColor =
-    accentColor ||
-    (variant === "daily-life" ? "#FFB703" : variant === "politics" ? "#FACC15" : "#FFE033");
+  const highlightColor = color.white;
 
   const lines = splitBalancedTwoLines(activeChunk.text);
 
@@ -134,9 +136,9 @@ export const SubtitleBox: React.FC<SubtitleBoxProps> = ({
       style={{
         width: "100%",
         display: "flex",
-        justifyContent: "center",
+        justifyContent: "flex-start",
         alignItems: "center",
-        padding: "0 56px",
+        padding: `0 ${reel.marginX}px`,
         opacity,
         transform: `translateY(${translateY}px)`,
       }}
@@ -144,14 +146,16 @@ export const SubtitleBox: React.FC<SubtitleBoxProps> = ({
       <div
         style={{
           fontFamily: FONT_FAMILY,
-          fontSize: 40,
-          fontWeight: 700,
-          lineHeight: 1.34,
+          fontSize: reel.subtitleSize,
+          fontWeight: 800,
+          lineHeight: 1.3,
           letterSpacing: "-0.025em",
-          color: "#FFFFFF",
-          textAlign: "center",
-          textShadow: BROADCAST_OUTLINE,
-          maxWidth: 900,
+          color: color.paper,
+          backgroundColor: color.subtitleBg,
+          padding: "10px 18px",
+          textAlign: "left",
+          textShadow: "none",
+          maxWidth: 952,
           wordBreak: "keep-all",
         }}
       >

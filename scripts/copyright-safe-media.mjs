@@ -23,6 +23,35 @@ export function isCopyrightSafeMode() {
   return raw !== "false" && raw !== "0" && raw !== "off";
 }
 
+// Photo policy tiers (2026-12-20 decision):
+//  - "safe": gov/public, CC, stock — always allowed
+//  - "subject-capture": the image IS the news subject (YouTube/SNS/official
+//    screen capture). Allowed with explicit credit, minimal use only.
+//  - "blocked": press-agency / outlet photographer photos used as decoration.
+const SUBJECT_CAPTURE_DOMAINS = [
+  /(^|\.)ytimg\.com$/i,        // YouTube thumbnails
+  /(^|\.)twimg\.com$/i,        // X/Twitter media
+  /(^|\.)cdninstagram\.com$/i, // Instagram media
+  /(^|\.)fbcdn\.net$/i,        // Facebook media
+];
+const SUBJECT_CAPTURE_HINT = /캡처|캡쳐|유튜브|youtube|인스타그램|instagram|페이스북|facebook|SNS|공식\s*(영상|채널|계정|홈페이지|발표)|보도자료|자료\s*제공/i;
+const PRESS_PHOTO_HINT = /연합뉴스|뉴스1|뉴시스|게티|getty|AP통신|로이터|reuters|AFP|사진\s*기자|촬영/i;
+
+export function classifyMediaTier(rawUrl = "", hintText = "") {
+  if (isSafeMediaUrl(rawUrl)) return "safe";
+  const hint = String(hintText || "");
+  if (PRESS_PHOTO_HINT.test(hint) && !SUBJECT_CAPTURE_HINT.test(hint)) return "blocked";
+  let host = "";
+  try { host = new URL(rawUrl).hostname; } catch { return "blocked"; }
+  if (SUBJECT_CAPTURE_DOMAINS.some((re) => re.test(host))) return "subject-capture";
+  if (SUBJECT_CAPTURE_HINT.test(hint)) return "subject-capture";
+  return "blocked";
+}
+
+export function isAllowedMediaUrl(rawUrl = "", hintText = "") {
+  return classifyMediaTier(rawUrl, hintText) !== "blocked";
+}
+
 export function isSafeMediaUrl(rawUrl = "") {
   try {
     const u = new URL(rawUrl);

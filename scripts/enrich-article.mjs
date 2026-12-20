@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { isCopyrightSafeMode, isSafeMediaUrl } from "./copyright-safe-media.mjs";
+import { classifyMediaTier, isCopyrightSafeMode } from "./copyright-safe-media.mjs";
 
 const OFFICIAL_DOMAIN_LABELS = [
   [/blog\.google|deepmind\.google|ai\.google/i, "Google 공식 블로그"],
@@ -226,13 +226,15 @@ function extractMediaAndOfficialLinks(rawHtml = "", mainScopeHtml = "", pageUrl 
     const abs = resolveAbsoluteUrl(rawUrl, pageUrl);
     if (!abs || seenUrls.has(abs)) return;
     if (kind === "image" && JUNK_IMG_REGEX.test(abs)) return;
-    // Copyright-safe mode: block commercial press-agency / news-outlet copyrighted photos
-    if (isCopyrightSafeMode() && kind === "image" && !isSafeMediaUrl(abs)) return;
+    // Photo policy: safe + subject-capture allowed, press photos blocked.
+    const tier = classifyMediaTier(abs, `${alt} ${credit}`);
+    if (isCopyrightSafeMode() && kind === "image" && tier === "blocked") return;
     seenUrls.add(abs);
     media.push({
       url: abs,
       kind,
-      credit,
+      tier,
+      credit: tier === "subject-capture" && !/캡처/.test(credit) ? `${credit} 캡처` : credit,
       alt: decodeEntities(alt).slice(0, 120),
       priority: bonusPriority,
       sourcePage: pageUrl,
