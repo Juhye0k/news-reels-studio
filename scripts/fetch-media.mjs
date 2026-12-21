@@ -408,11 +408,9 @@ export async function populateStoryboardMedia(storyboardPath, options = {}) {
     if (scene.videoPath || scene.imagePath) continue;
 
     // Respect explicit Editorial Card scenes (article-highlight / spec-board / compare-card):
-    const requestedMode = scene.visualMode || (i === 0 ? "media" : "article-highlight");
-    if (requestedMode !== "media") {
-      console.log(`  [VISUAL:${requestedMode.toUpperCase()}] ${scene.id} -> editorial card (no forced stock photo)`);
-      continue;
-    }
+    // Scene-change rule (2026-12-21): every content scene gets a real photo
+    // so the background changes each scene. Editorial cards are fallback only.
+    const requestedMode = "media";
 
     const query = (scene.mediaQuery || storyboard.headline || "technology news").trim();
     const isHookScene = i === 0;
