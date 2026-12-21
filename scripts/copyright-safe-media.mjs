@@ -27,7 +27,8 @@ export function isCopyrightSafeMode() {
 //  - "safe": gov/public, CC, stock — always allowed
 //  - "subject-capture": the image IS the news subject (YouTube/SNS/official
 //    screen capture). Allowed with explicit credit, minimal use only.
-//  - "blocked": press-agency / outlet photographer photos used as decoration.
+//  - "press-credit": press-agency / outlet photos, allowed with explicit
+//    credit line (bosuinsight-style, user decision 2026-12-21).
 const SUBJECT_CAPTURE_DOMAINS = [
   /(^|\.)ytimg\.com$/i,        // YouTube thumbnails
   /(^|\.)twimg\.com$/i,        // X/Twitter media
@@ -40,12 +41,13 @@ const PRESS_PHOTO_HINT = /연합뉴스|뉴스1|뉴시스|게티|getty|AP통신|�
 export function classifyMediaTier(rawUrl = "", hintText = "") {
   if (isSafeMediaUrl(rawUrl)) return "safe";
   const hint = String(hintText || "");
-  if (PRESS_PHOTO_HINT.test(hint) && !SUBJECT_CAPTURE_HINT.test(hint)) return "blocked";
+  if (PRESS_PHOTO_HINT.test(hint) && !SUBJECT_CAPTURE_HINT.test(hint)) return "press-credit";
   let host = "";
   try { host = new URL(rawUrl).hostname; } catch { return "blocked"; }
   if (SUBJECT_CAPTURE_DOMAINS.some((re) => re.test(host))) return "subject-capture";
   if (SUBJECT_CAPTURE_HINT.test(hint)) return "subject-capture";
-  return "blocked";
+  // Article photos from news pages: allowed with credit (press-credit).
+  return "press-credit";
 }
 
 export function isAllowedMediaUrl(rawUrl = "", hintText = "") {
