@@ -63,10 +63,17 @@
     "timestamp": 1797812930299
   },
   {
+    "theme": "politics",
+    "date": "2026-12-21",
+    "slug": "lee-jaemyung-approval-29-percent",
+    "headline": "이재명 대통령 지지율 29.3% 첫 20대 하락",
+    "timestamp": 1797815876904
+  },
+  {
     "theme": "daily-briefing-carousel",
     "date": "2026-12-21",
     "slug": "daily-briefing-2026-12-21",
     "headline": "12월 21일 핵심 뉴스 4가지",
-    "timestamp": 1797812948236
+    "timestamp": 1797815895196
   }
 ]
