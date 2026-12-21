@@ -72,7 +72,7 @@ const SceneView: React.FC<{
   const hasMedia = Boolean(scene.imagePath || scene.videoPath);
   const fade = sceneIndex === 0 ? 1
     : interpolate(frame, [0, 6], [0, 1], { extrapolateRight: "clamp" });
-  const kenBurns = interpolate(frame, [0, Math.max(1, sceneDurationFrames)], [1, 1.08],
+  const kenBurns = interpolate(frame, [0, Math.max(1, sceneDurationFrames)], [1, 1.14],
     { extrapolateRight: "clamp" });
   const progress = interpolate(frame, [0, Math.max(1, sceneDurationFrames)],
     [progressStart, progressEnd], { extrapolateRight: "clamp" });
@@ -104,11 +104,19 @@ const SceneView: React.FC<{
             <LogoSignature />
             {sceneIndex === 0 ? <span style={chipStyle}>속보</span> : null}
           </div>
-          <div style={{ fontFamily: HEADLINE_FONT, fontSize: reel.headlineSize,
-            fontWeight: 700, lineHeight: reel.headlineLineHeight, letterSpacing: "-0.04em",
-            color: color.white, wordBreak: "keep-all" }}>
-            {headLine1}<br />{headLine2}
-          </div>
+          {sceneIndex === 0 ? (
+            <div style={{ fontFamily: HEADLINE_FONT, fontSize: reel.headlineSize,
+              fontWeight: 700, lineHeight: reel.headlineLineHeight, letterSpacing: "-0.04em",
+              color: color.white, wordBreak: "keep-all" }}>
+              {headLine1}<br />{headLine2}
+            </div>
+          ) : (
+            <div style={{ fontFamily: HEADLINE_FONT, fontSize: 64,
+              fontWeight: 700, lineHeight: 1.2, letterSpacing: "-0.04em",
+              color: color.white, wordBreak: "keep-all" }}>
+              {scene.visualTitle || roleLabel}
+            </div>
+          )}
           <div style={{ marginTop: 30, marginLeft: -reel.marginX, marginRight: -(reel.safeRight - reel.marginX) }}>
             <FooterRow category={roleLabel} />
           </div>
