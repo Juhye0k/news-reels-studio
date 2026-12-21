@@ -54,5 +54,19 @@
     "slug": "daily-briefing-2026-12-20",
     "headline": "12월 20일 핵심 뉴스 4가지",
     "timestamp": 1797724712647
+  },
+  {
+    "theme": "politics",
+    "date": "2026-12-21",
+    "slug": "lee-jae-myung-approval-rating-drop",
+    "headline": "이재명 대통령 지지율 20대 추락 및 지지층 이탈 분석",
+    "timestamp": 1797812930299
+  },
+  {
+    "theme": "daily-briefing-carousel",
+    "date": "2026-12-21",
+    "slug": "daily-briefing-2026-12-21",
+    "headline": "12월 21일 핵심 뉴스 4가지",
+    "timestamp": 1797812948236
   }
 ]
