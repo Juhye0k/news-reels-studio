@@ -192,7 +192,7 @@ async function main() {
 
   if (shouldRunCarousel) {
     try {
-      console.log(`\n>>> [CAROUSEL 1/1] Generating Daily Briefing multi-news 4:5 Instagram carousel (slot 20:00 KST)...`);
+      console.log(`\n>>> [CAROUSEL 1/1] Generating Daily Briefing multi-news 4:5 Instagram carousel (slot 18:00 KST)...`);
       const car = await generatePoliticsCarousel({
         dateStr,
         skipFetch: true,
@@ -202,7 +202,7 @@ async function main() {
         try {
           car.upload = await uploadCarouselViaZernio(car.outDir, {
             publishAt8Am,
-            scheduleTime: publishAt8Am ? (process.env.CAROUSEL_SCHEDULE_TIME || "20:00") : null,
+            scheduleTime: publishAt8Am ? "18:00" : null, // carousel slot fixed 18:00 KST (workflow env ignored)
           });
         } catch (upErr) {
           console.error(`  [WARN] Carousel upload failed: ${upErr.message}`);
