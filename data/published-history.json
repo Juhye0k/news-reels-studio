@@ -82,5 +82,19 @@
     "slug": "daily-briefing-2026-12-21",
     "headline": "12월 21일 핵심 뉴스 4가지",
     "timestamp": 1797852119418
+  },
+  {
+    "theme": "politics",
+    "date": "2026-12-22",
+    "slug": "university-students-protest-impeachment",
+    "headline": "대학가로 번진 대법원장 탄핵 규탄",
+    "timestamp": 1797895430362
+  },
+  {
+    "theme": "daily-briefing-carousel",
+    "date": "2026-12-22",
+    "slug": "daily-briefing-2026-12-22",
+    "headline": "12월 22일 핵심 뉴스 4가지",
+    "timestamp": 1797895464425
   }
 ]
