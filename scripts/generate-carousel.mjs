@@ -315,13 +315,12 @@ ${storiesPromptBlock}
     const art = ["justice", "appointment", "globe"].includes(st.art) ? st.art : undefined;
     let candidates = (meta.sourceMedia || []).filter((m) => m.kind === "image" && m.url);
 
-    if (art && i > 0) {
-      candidates = [];
-    } else if (isCopyrightSafeMode()) {
+    // Article photos first (credited, bosuinsight-style). CC landmark
+    // photos only as fallback when the article has no usable image.
+    if (!candidates.length) {
       const queries = [meta.photoQuery, fallbackPool[i % fallbackPool.length]].filter(Boolean);
-      console.log(`  [COPYRIGHT-SAFE ${i + 1}/${rawStories.length}] Searching CC photos (${queries[0]})...`);
-      const safeHits = await searchCopyrightSafePhotos(queries, 5);
-      candidates = safeHits;
+      console.log(`  [PHOTO-FALLBACK ${i + 1}/${rawStories.length}] No article photo, searching CC (${queries[0]})...`);
+      candidates = await searchCopyrightSafePhotos(queries, 5);
     }
 
     let imagePath = "";
@@ -345,8 +344,8 @@ ${storiesPromptBlock}
       art,
       tag: st.tag || meta.tag || "주요 뉴스",
       title: st.title || meta.topic || `핵심 뉴스 ${i + 1}`,
-      imagePath: art ? undefined : imagePath || undefined,
-      imageCredit: art ? undefined : imageCredit || undefined,
+      imagePath: imagePath || undefined,
+      imageCredit: imageCredit || undefined,
       points: Array.isArray(st.points) ? st.points.slice(0, 3) : [],
       sources: Array.from(
         new Set(
