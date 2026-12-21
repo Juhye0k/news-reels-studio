@@ -15,6 +15,31 @@ import {
   searchCopyrightSafePhotos,
 } from "./copyright-safe-media.mjs";
 
+
+// Escape raw control characters inside JSON string literals (LLMs sometimes
+// emit literal newlines/tabs in strings, which JSON.parse rejects).
+function sanitizeJsonControlChars(jsonText) {
+  let out = "";
+  let inString = false;
+  let escaped = false;
+  for (const ch of jsonText) {
+    if (inString) {
+      if (escaped) { out += ch; escaped = false; continue; }
+      if (ch === "\\") { out += ch; escaped = true; continue; }
+      if (ch === '"') { out += ch; inString = false; continue; }
+      if (ch === "\n") { out += "\\n"; continue; }
+      if (ch === "\r") { out += "\\r"; continue; }
+      if (ch === "\t") { out += "\\t"; continue; }
+      if (ch.charCodeAt(0) < 0x20) continue;
+      out += ch;
+    } else {
+      if (ch === '"') inString = true;
+      out += ch;
+    }
+  }
+  return out;
+}
+
 function extractJsonObject(text) {
   const cleaned = String(text || "")
     .replace(/^```json\s*/i, "")
@@ -26,7 +51,7 @@ function extractJsonObject(text) {
   if (start === -1 || end === -1) {
     throw new Error(`Invalid JSON from LLM: ${cleaned.slice(0, 220)}`);
   }
-  return JSON.parse(cleaned.slice(start, end + 1));
+  return JSON.parse(sanitizeJsonControlChars(cleaned.slice(start, end + 1)));
 }
 
 async function callGeminiJson(systemPrompt, userPrompt) {
