@@ -75,6 +75,31 @@ function readSkillFile(skillName) {
   return fs.readFileSync(p, "utf8");
 }
 
+
+// Escape raw control characters inside JSON string literals (LLMs sometimes
+// emit literal newlines/tabs in strings, which JSON.parse rejects).
+function sanitizeJsonControlChars(jsonText) {
+  let out = "";
+  let inString = false;
+  let escaped = false;
+  for (const ch of jsonText) {
+    if (inString) {
+      if (escaped) { out += ch; escaped = false; continue; }
+      if (ch === "\\") { out += ch; escaped = true; continue; }
+      if (ch === '"') { out += ch; inString = false; continue; }
+      if (ch === "\n") { out += "\\n"; continue; }
+      if (ch === "\r") { out += "\\r"; continue; }
+      if (ch === "\t") { out += "\\t"; continue; }
+      if (ch.charCodeAt(0) < 0x20) continue;
+      out += ch;
+    } else {
+      if (ch === '"') inString = true;
+      out += ch;
+    }
+  }
+  return out;
+}
+
 function extractJsonObject(text) {
   const trimmed = String(text || "").trim();
   const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
@@ -84,7 +109,7 @@ function extractJsonObject(text) {
   if (firstBrace === -1 || lastBrace === -1) {
     throw new Error("LLM response did not contain a valid JSON object.");
   }
-  return JSON.parse(candidate.slice(firstBrace, lastBrace + 1));
+  return JSON.parse(sanitizeJsonControlChars(candidate.slice(firstBrace, lastBrace + 1)));
 }
 
 function slugify(text, fallback) {
