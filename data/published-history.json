@@ -91,10 +91,17 @@
     "timestamp": 1797895430362
   },
   {
+    "theme": "politics",
+    "date": "2026-12-22",
+    "slug": "lee-jaemyung-diplomacy-criticism",
+    "headline": "이재명 대통령 \"부당요구 공격은 국익 부합 안 해\"",
+    "timestamp": 1797907536933
+  },
+  {
     "theme": "daily-briefing-carousel",
     "date": "2026-12-22",
     "slug": "daily-briefing-2026-12-22",
     "headline": "12월 22일 핵심 뉴스 4가지",
-    "timestamp": 1797895464425
+    "timestamp": 1797907585444
   }
 ]
