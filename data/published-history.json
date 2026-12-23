@@ -103,5 +103,19 @@
     "slug": "daily-briefing-2026-12-22",
     "headline": "12월 22일 핵심 뉴스 4가지",
     "timestamp": 1797907585444
+  },
+  {
+    "theme": "politics",
+    "date": "2026-12-23",
+    "slug": "bank-of-korea-sejong-relocation",
+    "headline": "한국은행 세종 이전 추진…공공기관 174곳 지방 확정",
+    "timestamp": 1797989386852
+  },
+  {
+    "theme": "daily-briefing-carousel",
+    "date": "2026-12-23",
+    "slug": "daily-briefing-2026-12-23",
+    "headline": "12월 23일 핵심 뉴스 4가지",
+    "timestamp": 1797989423920
   }
 ]
