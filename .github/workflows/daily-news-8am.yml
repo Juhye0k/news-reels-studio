@@ -1,9 +1,9 @@
-name: Daily Politics 1-Reel (08:00) + 1-Carousel (20:00) Cloud Auto-Publish
+name: Daily Politics 1-Reel (08:00) + 1-Carousel (18:00) Cloud Auto-Publish
 
 on:
   schedule:
-    # UTC 21:17 == 매일 아침 06:17 KST (선제작 후 08:00 릴스/쇼츠 1편 + 20:00 인스타 데일리 카드뉴스 1편 정각 예약 공개)
-    - cron: "17 21 * * *"
+    # UTC 19:47 == 매일 새벽 04:47 KST (GitHub 무료 크론 2~3시간 지연을 감안해 선제작 후 08:00 릴스/쇼츠 1편 + 18:00 인스타 데일리 카드뉴스 1편 정각 예약 공개)
+    - cron: "47 19 * * *"
   workflow_dispatch:
     inputs:
       theme:
@@ -50,7 +50,7 @@ jobs:
       - name: Ensure Remotion Headless Browser
         run: npx remotion browser ensure
 
-      - name: Produce 1 Reel (08:00) + 1 Carousel (20:00 KST)
+      - name: Produce 1 Reel (08:00) + 1 Carousel (18:00 KST)
         env:
           LLM_PROVIDER: ${{ secrets.LLM_PROVIDER || 'gemini' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -65,7 +65,7 @@ jobs:
           DAILY_VIDEO_COUNT: ${{ inputs.count || '1' }}
           DAILY_CAROUSEL_COUNT: "1"
           DAILY_SCHEDULE_SLOTS: "08:00"
-          CAROUSEL_SCHEDULE_TIME: "20:00"
+          CAROUSEL_SCHEDULE_TIME: "18:00"
           COPYRIGHT_SAFE_MODE: "true"
           YT_POLITICS_PRIVACY: ${{ secrets.YT_POLITICS_PRIVACY || 'public' }}
           YOUTUBE_PRIVACY_STATUS: ${{ secrets.YOUTUBE_PRIVACY_STATUS || 'public' }}
