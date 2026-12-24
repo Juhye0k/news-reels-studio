@@ -131,5 +131,19 @@
     "slug": "daily-briefing-2026-12-24",
     "headline": "12월 24일 핵심 뉴스 4가지",
     "timestamp": 1798107583615
+  },
+  {
+    "theme": "politics",
+    "date": "2026-12-25",
+    "slug": "bae-hyun-jin-disciplinary-nullification-",
+    "headline": "배현진 당원권 징계 무효 1심 승소",
+    "timestamp": 1798156221940
+  },
+  {
+    "theme": "daily-briefing-carousel",
+    "date": "2026-12-25",
+    "slug": "daily-briefing-2026-12-25",
+    "headline": "12월 25일 핵심 뉴스 4가지",
+    "timestamp": 1798156247094
   }
 ]
