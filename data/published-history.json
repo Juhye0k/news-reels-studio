@@ -145,5 +145,19 @@
     "slug": "daily-briefing-2026-12-25",
     "headline": "12월 25일 핵심 뉴스 4가지",
     "timestamp": 1798156247094
+  },
+  {
+    "theme": "politics",
+    "date": "2026-12-26",
+    "slug": "bok-bank-relocation-protest",
+    "headline": "한은 노조 죽창 발언에 여당 강력 비판",
+    "timestamp": 1798241847807
+  },
+  {
+    "theme": "daily-briefing-carousel",
+    "date": "2026-12-26",
+    "slug": "daily-briefing-2026-12-26",
+    "headline": "12월 26일 핵심 뉴스 4가지",
+    "timestamp": 1798241875897
   }
 ]
