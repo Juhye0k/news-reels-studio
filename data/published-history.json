@@ -159,5 +159,19 @@
     "slug": "daily-briefing-2026-12-26",
     "headline": "12월 26일 핵심 뉴스 4가지",
     "timestamp": 1798241875897
+  },
+  {
+    "theme": "politics",
+    "date": "2026-12-27",
+    "slug": "lee-jae-myung-nuclear-submarine",
+    "headline": "핵잠수함 독자 건조 개시… 미국과 연료 협의 돌입",
+    "timestamp": 1798326467683
+  },
+  {
+    "theme": "daily-briefing-carousel",
+    "date": "2026-12-27",
+    "slug": "daily-briefing-2026-12-27",
+    "headline": "12월 27일 핵심 뉴스 4가지",
+    "timestamp": 1798326492393
   }
 ]
