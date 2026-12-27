@@ -173,5 +173,19 @@
     "slug": "daily-briefing-2026-12-27",
     "headline": "12월 27일 핵심 뉴스 4가지",
     "timestamp": 1798326492393
+  },
+  {
+    "theme": "politics",
+    "date": "2026-12-28",
+    "slug": "lee-jaemyung-housing-market-intervention",
+    "headline": "집값 경착륙해도 정부 개입 없다",
+    "timestamp": 1798413671429
+  },
+  {
+    "theme": "daily-briefing-carousel",
+    "date": "2026-12-28",
+    "slug": "daily-briefing-2026-12-28",
+    "headline": "12월 28일 핵심 뉴스 4가지",
+    "timestamp": 1798413703830
   }
 ]
