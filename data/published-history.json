@@ -187,5 +187,19 @@
     "slug": "daily-briefing-2026-12-28",
     "headline": "12월 28일 핵심 뉴스 4가지",
     "timestamp": 1798413703830
+  },
+  {
+    "theme": "politics",
+    "date": "2026-12-29",
+    "slug": "kim-min-seok-impeachment-bonus",
+    "headline": "탄핵 주도 의원 총선 가점 검토",
+    "timestamp": 1798512008152
+  },
+  {
+    "theme": "daily-briefing-carousel",
+    "date": "2026-12-29",
+    "slug": "daily-briefing-2026-12-29",
+    "headline": "12월 29일 핵심 뉴스 4가지",
+    "timestamp": 1798512033008
   }
 ]
