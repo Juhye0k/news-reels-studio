@@ -215,5 +215,19 @@
     "slug": "daily-briefing-2026-12-30",
     "headline": "12월 30일 핵심 뉴스 4가지",
     "timestamp": 1798592449596
+  },
+  {
+    "theme": "politics",
+    "date": "2026-12-31",
+    "slug": "lee-jung-hyun-prosecutor-general-nominee",
+    "headline": "이정현 공소청 차장 검찰총장 후보 지명",
+    "timestamp": 1798677800062
+  },
+  {
+    "theme": "daily-briefing-carousel",
+    "date": "2026-12-31",
+    "slug": "daily-briefing-2026-12-31",
+    "headline": "12월 31일 핵심 뉴스 4가지",
+    "timestamp": 1798677828351
   }
 ]
