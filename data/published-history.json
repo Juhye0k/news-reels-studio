@@ -243,5 +243,19 @@
     "slug": "daily-briefing-2027-01-01",
     "headline": "1월 1일 핵심 뉴스 4가지",
     "timestamp": 1798765214347
+  },
+  {
+    "theme": "politics",
+    "date": "2027-01-02",
+    "slug": "defense-minister-kf21-newyear-flight",
+    "headline": "국방장관 사상 첫 KF-21 지휘비행",
+    "timestamp": 1798851522527
+  },
+  {
+    "theme": "daily-briefing-carousel",
+    "date": "2027-01-02",
+    "slug": "daily-briefing-2027-01-02",
+    "headline": "1월 2일 핵심 뉴스 4가지",
+    "timestamp": 1798851543271
   }
 ]
